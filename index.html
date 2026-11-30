@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eef3f8">
+  <meta name="description" content="用面積積木、天平與切割動畫，分四關探索二次式的配方法。">
+  <title>配方法幾何與代數互動教具</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172c46;
+      --muted: #4f6279;
+      --line: #d2dfed;
+      --paper: #fff;
+      --page: #eef3f8;
+      --board: #f2f7fc;
+      --accent: #2054ad;
+      --accent-hover: #18458e;
+      --accent-soft: #e5efff;
+      --tile-blue: #2863c1;
+      --tile-green: #157557;
+      --tile-gold: #ffd56c;
+      --tile-rose: #a33f56;
+      --radius: 14px;
+      --gap: clamp(12px, 2vw, 24px);
+      --pad: clamp(12px, 2.5vw, 30px);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      padding: clamp(12px, 3vw, 42px) clamp(12px, 3vw, 36px);
+      background: var(--page);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .wrap { width: min(100%, max(1160px, 79vw)); margin-inline: auto; }
+
+    .skip-link {
+      position: absolute;
+      top: .5rem;
+      left: .5rem;
+      z-index: 5;
+      padding: .65rem 1rem;
+      background: var(--paper);
+      color: var(--accent);
+      translate: 0 -150%;
+    }
+
+    .skip-link:focus { translate: 0; }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      margin-bottom: var(--gap);
+      padding-block: 0 4px;
+      animation: enter 240ms ease-out both;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.35rem, 3.2vw, 2.35rem); line-height: 1.22; letter-spacing: -.02em; }
+    h2 { font-size: clamp(1.2rem, 2.2vw, 1.6rem); line-height: 1.32; }
+    h3 { font-size: 1rem; }
+    .site-header p, .lesson-heading p { margin-top: .4rem; color: var(--muted); }
+
+    .level-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lesson-history {
+      position: sticky;
+      top: .25rem;
+      z-index: 3;
+      display: flex;
+      gap: .5rem;
+      margin-bottom: 12px;
+      pointer-events: none;
+    }
+
+    .lesson-history button { pointer-events: auto; box-shadow: 0 2px 8px #172c461a; }
+    #lesson-next[aria-disabled="true"] { background: #edf1f5; border-color: var(--line); color: #5b6b7c; cursor: default; translate: none; }
+    #activity { scroll-margin-top: 3.5rem; }
+    #l2-formula-display { scroll-margin-block-start: 3.5rem; }
+
+    button, input { font: inherit; }
+    button {
+      min-height: 44px;
+      padding: .5rem .875rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, translate 150ms ease;
+    }
+
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    @media (hover: hover) {
+      button:enabled:hover { background: var(--accent-soft); border-color: var(--accent); translate: 0 -1px; }
+    }
+
+    button:enabled:active { translate: 0 1px; }
+    button:disabled { background: #edf1f5; color: #5b6b7c; cursor: default; }
+    .primary, :is(.choice, .steps, .l1-actions) button[aria-pressed="true"], .tab-btn[aria-selected="true"] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    @media (hover: hover) {
+      .primary:enabled:hover, :is(.choice, .steps, .l1-actions) button[aria-pressed="true"]:enabled:hover, .tab-btn[aria-selected="true"]:hover {
+        background: var(--accent-hover);
+      }
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      min-width: 0;
+      gap: .5rem;
+      text-align: start;
+    }
+
+    .tab-number, .step-number {
+      flex: none;
+      font-size: .82em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-number { opacity: .8; }
+    .step-number {
+      display: grid;
+      place-items: center;
+      width: 1.65rem;
+      height: 1.65rem;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+    }
+
+    .lesson {
+      padding: var(--pad);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + 6px);
+      background: var(--paper);
+      box-shadow: 0 5px 20px #172c4609;
+    }
+
+    .tab-content {
+      display: grid;
+      gap: var(--gap);
+      padding-block-end: clamp(440px, 64vh, 760px);
+    }
+
+    .lesson-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      padding-bottom: var(--gap);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .lesson-heading > div { min-width: 0; }
+
+    .l1-problem {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: start;
+      justify-content: space-between;
+      gap: 4px 20px;
+      padding: clamp(12px, 2vw, 24px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+    }
+
+    .l1-problem h3 { width: 100%; color: var(--accent); }
+    .l1-problem-content { flex: 1 1 24rem; min-width: 0; }
+    .l1-problem-expression {
+      color: var(--accent);
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .l1-problem-question {
+      margin-top: .45rem;
+      font-size: clamp(1.125rem, 2.35vw, 1.55rem);
+      font-weight: 700;
+    }
+
+    .l1-problem summary { width: fit-content; padding: 10px 4px; color: var(--accent); font-weight: 700; cursor: pointer; }
+    .l1-problem details p { padding: 0 4px 4px; color: var(--muted); }
+
+    .prediction {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--board);
+    }
+
+    .tile-guide {
+      --guide-x: clamp(64px, 17vw, 96px);
+      --guide-unit: clamp(32px, 7vw, 40px);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 1.6vw, 18px);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tile-guide-card {
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      min-width: 0;
+      gap: 10px;
+      padding: clamp(9px, 1.6vw, 18px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--board);
+    }
+
+    .tile-guide-card--square { --sample-width: var(--guide-x); --sample-height: var(--guide-x); --sample-color: var(--tile-blue); }
+    .tile-guide-card--strip { --sample-width: var(--guide-x); --sample-height: var(--guide-unit); --sample-color: var(--tile-green); }
+    .tile-guide-card--unit { --sample-width: var(--guide-unit); --sample-height: var(--guide-unit); --sample-color: var(--tile-gold); --sample-ink: #4d3200; }
+    .tile-guide-card--half { --sample-width: var(--guide-x); --sample-height: calc(var(--guide-unit) / 2); --sample-color: var(--tile-rose); }
+
+    .tile-guide-art {
+      display: grid;
+      min-height: calc(var(--guide-x) + 22px);
+      place-items: center;
+    }
+
+    .tile-guide-diagram {
+      display: grid;
+      grid-template-columns: 1.3rem var(--sample-width);
+      grid-template-rows: 1.15rem var(--sample-height);
+      gap: 3px;
+    }
+
+    .tile-guide-edge {
+      display: grid;
+      place-items: center;
+      border: solid #758ca6;
+      color: var(--ink);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .tile-guide-edge--top { grid-area: 1 / 2; border-width: 0 1px 1px; }
+    .tile-guide-edge--side { grid-area: 2 / 1; border-width: 1px 1px 1px 0; }
+    .tile-guide-shape {
+      grid-area: 2 / 2;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      background: var(--sample-color);
+      color: var(--sample-ink, #fff);
+      font-size: .95rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .tile-guide-values { display: grid; gap: 4px; margin: 0; }
+    .tile-guide-values > div { display: flex; flex-wrap: wrap; column-gap: 8px; align-items: baseline; }
+    .tile-guide-values dt { color: var(--muted); font-size: .85rem; }
+    .tile-guide-values dd { margin: 0; font-weight: 700; white-space: nowrap; }
+    .tile-guide-use { color: var(--muted); font-size: .85rem; }
+    .tile-guide-note {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .signed-tiles { display: flex; flex: none; gap: 6px; }
+    .signed-tile {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 4px;
+      background: var(--tile-green);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .signed-tile--negative { background: #b33c42; }
+    .tile-guide-note p { flex: 1 1 14rem; color: var(--muted); }
+    .tile-guide-start, .fill-next { justify-self: end; }
+
+    .heading-actions, .choice, .counter-buttons {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice button, .counter-buttons button { min-width: 44px; padding-inline: .4rem; }
+    .choice label, .choice > span { font-weight: 700; }
+    input[type="range"] { width: clamp(88px, 26vw, 144px); min-height: 44px; accent-color: var(--accent); }
+
+    .layout-l1 { display: grid; gap: var(--gap); align-items: start; }
+    .controls { display: grid; gap: 12px; }
+    .l1-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .l1-actions button { padding-inline: .45rem; }
+    .pool, .counter, .board, .formula, .derivation {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .pool, .counter { padding: 12px; }
+    .pool-header, .counter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pool-header { margin-bottom: 8px; }
+    .pool-count { color: var(--muted); font-size: .875rem; }
+    .counter-value { min-width: 1.4rem; text-align: center; color: var(--accent); font-weight: 800; }
+    .pool-tiles { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-height: 36px; }
+
+    .board, .cut-stage {
+      background-color: var(--board);
+      background-image: radial-gradient(#aabfd680 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .board {
+      min-width: 0;
+      min-height: 0;
+      padding: var(--pad);
+    }
+
+    .board--stacked { display: grid; gap: var(--gap); justify-items: center; }
+    .board--balance {
+      padding-block: 16px;
+      transition: opacity 180ms ease-out, display 180ms allow-discrete;
+    }
+    .board--balance[aria-hidden="true"] { display: none; opacity: 0; }
+    @starting-style { .board--balance { opacity: 0; } }
+
+    .formula {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .2em .55em;
+      width: 100%;
+      padding: .65rem .75rem;
+      background: var(--accent-soft);
+      color: #173b73;
+      text-align: center;
+      font-size: clamp(1.15rem, 2.6vw, 1.65rem);
+      font-weight: 700;
+    }
+
+    .board .formula { background: var(--paper); }
+    .formula-label { color: var(--muted); font-size: .875rem; }
+    .formula--problem > .formula-label { flex-basis: 100%; font-size: 1rem; }
+    .formula--problem > .formula-label:not([hidden]) + .math {
+      font-size: clamp(1.85rem, 5.4vw, 3.75rem);
+      line-height: 1.15;
+    }
+
+    .math { font-family: Cambria, "Times New Roman", serif; }
+    .math math { font-family: "Cambria Math", math; }
+    .formula-part { white-space: nowrap; }
+    .fraction {
+      display: inline-grid;
+      grid-template-rows: auto auto;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      text-align: center;
+      font-size: .85em;
+    }
+
+    .fraction span:first-child { padding: 0 .18em .08em; border-bottom: 1px solid currentColor; }
+    .fraction span:last-child { padding-top: .08em; }
+    .formula-slot {
+      width: 2.25em;
+      min-height: 44px;
+      padding: .12em .24em;
+      border: 1px solid #8bbca4;
+      border-radius: 5px;
+      background: #d5efdf;
+      color: #0d6342;
+      text-align: center;
+    }
+
+    .formula-slot--expression { width: 5em; }
+    .formula-slot[data-keypad-active] { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .fill-progress { flex-basis: 100%; }
+
+    .fill-keypad {
+      flex: 0 1 47rem;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: .35rem;
+    }
+
+    .fill-keypad button { min-height: 48px; padding: .25rem; touch-action: manipulation; }
+    .fill-keypad [data-key="delete"] { grid-column: span 3; }
+
+    @media (max-width: 360px) {
+      .fill-keypad { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .fill-keypad [data-key="delete"] { grid-column: span 4; }
+    }
+
+    @media (min-width: 780px) {
+      .fill-keypad { grid-template-columns: repeat(13, minmax(0, 1fr)); }
+      .fill-keypad [data-key="delete"] { grid-column: auto; }
+    }
+
+    .diagram-frame { width: 100%; min-width: 0; display: grid; place-items: center; }
+    .diagram {
+      --diagram-width: 240px;
+      /* Reserve space for all eight strips on either side in the first lesson. */
+      --unit: min(3.5rem, 5.1vh, calc((var(--diagram-width) - 9 * var(--tile-gap) - 8px) / 13));
+      --square: calc(5 * var(--unit));
+      --tile-gap: clamp(2px, calc(.009 * var(--diagram-width)), .35rem);
+      display: grid;
+      grid-template-columns: var(--square) auto;
+      grid-template-rows: var(--square) auto;
+      gap: var(--tile-gap);
+      align-items: start;
+      justify-items: start;
+    }
+
+    .diagram > .square-tile { grid-area: 1 / 1; }
+    .diagram > .strips-right { grid-area: 1 / 2; }
+    .diagram > .strips-bottom { grid-area: 2 / 1; }
+    .diagram > .corner { grid-area: 2 / 2; }
+
+    .diagram-frame--target { align-content: center; row-gap: 12px; }
+    .diagram--target {
+      --target-strips: 3;
+      --target-side: calc(var(--square) + var(--target-strips) * (var(--unit) + var(--tile-gap)));
+      position: relative;
+      place-content: start;
+    }
+
+    .diagram--target.show-target {
+      min-width: var(--target-side);
+      min-height: var(--target-side);
+    }
+
+    .target-outline {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      width: var(--target-side);
+      height: var(--target-side);
+      border-radius: 6px;
+      outline: 2px dashed var(--accent);
+      outline-offset: 3px;
+      pointer-events: none;
+    }
+
+    .target-caption { color: var(--accent); font-size: .875rem; font-weight: 700; text-align: center; }
+
+    .square-tile, .length-tile, .corner, .unit-cell {
+      display: grid;
+      place-items: center;
+      border-radius: 5px;
+      line-height: 1.1;
+      font-weight: 700;
+    }
+
+    .square-tile {
+      position: relative;
+      width: var(--square);
+      height: var(--square);
+      background: var(--tile-blue);
+      color: #fff;
+      font-size: clamp(1.25rem, calc(.95 * var(--unit)), 3.1rem);
+    }
+
+    .square-size { position: absolute; top: 8px; left: 8px; color: #fff; font-size: clamp(.7rem, calc(.44 * var(--unit)), 1.15rem); }
+    .strips-right { display: flex; gap: var(--tile-gap); }
+    .strips-bottom { display: grid; gap: var(--tile-gap); }
+    .length-tile { background: var(--tile-green); color: #fff; font-size: clamp(.75rem, calc(.55 * var(--unit)), 1.5rem); }
+    .strips-right .length-tile { width: var(--unit); height: var(--square); }
+    .strips-bottom .length-tile { width: var(--square); height: var(--unit); }
+    .strips-right .half-tile { width: calc(var(--unit) / 2); }
+    .strips-bottom .half-tile { height: calc(var(--unit) / 2); }
+    .half-tile { background: var(--tile-rose); }
+    .pool-tiles .length-tile { width: 16px; height: 34px; font-size: .78rem; }
+
+    .corner {
+      width: 100%;
+      height: 100%;
+      border: 1px dashed #8399b2;
+      background: #ffffffa6;
+      color: var(--muted);
+      text-align: center;
+      contain: size;
+      font-size: clamp(.62rem, calc(.5 * var(--unit)), 1.3rem);
+    }
+
+    .status {
+      width: 100%;
+      padding: .7rem .875rem;
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      text-align: center;
+    }
+
+    .status[data-state="success"] { background: #d5efdf; color: #135940; }
+    .status[data-state="retry"] { background: #fae6e9; color: #773243; }
+
+    .fill-board { display: grid; align-items: center; gap: var(--gap); }
+    .fill-controls { display: grid; gap: 12px; min-width: 0; }
+    .fill-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .fill-merge-button { min-width: 8rem; }
+    #l2-square-confirmation { grid-column: 1 / -1; }
+    .tile-action { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+    .unit-key {
+      display: grid;
+      place-items: center;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 4px;
+      background: var(--tile-gold);
+      color: #4d3200;
+    }
+
+    .diagram--units {
+      /* Include the measurement column and enough room for the largest, 5×5 corner. */
+      --unit: min(4rem, 5.4vh, calc((var(--diagram-width) - 1.6rem - 6 * var(--tile-gap) - 8px) / 9.5));
+      --square: calc(4.5 * var(--unit));
+      --fill-side: 3;
+      --corner-size: calc(var(--fill-side) * var(--unit) + (var(--fill-side) - 1) * var(--tile-gap));
+      grid-template-columns: 1.6rem var(--square) var(--corner-size);
+      grid-template-rows: 1.6rem var(--square) var(--corner-size);
+    }
+
+    .diagram--units .square-tile { grid-area: 2 / 2; }
+    .diagram--units .strips-right { grid-area: 2 / 3; }
+    .diagram--units .strips-bottom { grid-area: 3 / 2; }
+    .fill-square-face, .fill-merged-measure { place-self: stretch; min-width: 0; min-height: 0; }
+    .fill-square-face {
+      grid-area: 2 / 2 / 4 / 4;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      border: 3px solid #0d6648;
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 2px #ddf8e9;
+      background: #157557;
+      color: #fff;
+      font-size: clamp(1.2rem, calc(.85 * var(--unit)), 2.75rem);
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .fill-merged-measure--top { grid-area: 1 / 2 / 2 / 4; }
+    .fill-merged-measure--side { grid-area: 2 / 1 / 4 / 2; }
+    .fill-merged-measure--side span { writing-mode: vertical-rl; }
+    .diagram--fill.is-merged .measure:not(.fill-merged-measure) { visibility: hidden; }
+
+    .measure {
+      display: grid;
+      place-items: center;
+      align-self: stretch;
+      justify-self: stretch;
+      border: solid #a67126;
+      color: #70470b;
+      font-size: clamp(.8rem, calc(.52 * var(--unit)), 1rem);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .measure-top { border-width: 0 1px 1px; border-radius: 0 0 4px 4px; }
+    .measure-side { border-width: 1px 1px 1px 0; border-radius: 0 4px 4px 0; }
+    .measure-top-x { grid-area: 1 / 2; }
+    .measure-top-k { grid-area: 1 / 3; }
+    .measure-side-x { grid-area: 2 / 1; }
+    .measure-side-k { grid-area: 3 / 1; }
+
+    .fill-gap, .unit-grid { grid-area: 3 / 3; }
+    .fill-gap, .board--laser .corner {
+      border: 1px dashed #92733c;
+      background: #fff8e7;
+    }
+
+    .fill-gap {
+      place-self: stretch;
+      min-height: 0;
+      padding: 0;
+      border-radius: 5px;
+    }
+
+    .fill-gap:enabled:hover { translate: none; }
+    .unit-grid { display: grid; gap: var(--tile-gap); pointer-events: none; }
+    .unit-cell {
+      width: var(--unit);
+      height: var(--unit);
+      min-height: 0;
+      padding: 0;
+      visibility: hidden;
+      pointer-events: auto;
+      border-color: #c99131;
+      background: var(--tile-gold);
+      color: #4d3200;
+      font-size: clamp(.69rem, calc(.52 * var(--unit)), 1.15rem);
+    }
+
+    .unit-cell.is-filled { visibility: visible; }
+    .diagram--fill.is-merged .unit-cell { visibility: hidden; }
+    .unit-cell:enabled:hover { translate: none; }
+    .unit-cell:focus-visible { position: relative; z-index: 1; }
+
+    .derivation { padding: var(--pad); background: #eff8f2; }
+    .derivation ol {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: .55rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .derivation li { display: grid; align-content: start; gap: 4px; padding: 8px 12px; border-inline-start: 2px solid #9bc9ac; }
+    .derivation li span:first-child { color: var(--muted); font-size: .875rem; }
+    .derivation .math { font-size: 1.12rem; font-weight: 700; }
+
+    .worksheet-check {
+      display: grid;
+      align-content: start;
+      min-width: 0;
+      gap: 4px;
+      padding: clamp(8px, 1.2vw, 12px);
+      scroll-margin-block-end: 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--board);
+    }
+
+    .worksheet-check-heading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .worksheet-check-heading h3 { font-size: clamp(.95rem, 1.65vw, 1.15rem); line-height: 1.35; }
+    .worksheet-check-heading button { padding: .3rem .65rem; font-size: .9375rem; white-space: nowrap; }
+    .worksheet-check-lines { display: grid; gap: 3px; font-size: clamp(1rem, 2.15vw, 1.375rem); line-height: 1.4; }
+    .controls > .worksheet-check { grid-column: 1 / -1; }
+    .worksheet-check-lines :is([data-answer], .worksheet-result) {
+      display: inline-block;
+      min-width: 1.5em;
+      padding-inline: .2em;
+      border-bottom: 2px solid #7b93ac;
+      background: var(--paper);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .worksheet-check-lines .worksheet-result { min-width: 3.75em; }
+    .worksheet-check-lines mtext [data-answer] { line-height: 1; }
+    .worksheet-check:not(.is-revealed) .worksheet-result > span { visibility: hidden; }
+    .worksheet-check.is-revealed :is([data-answer], .worksheet-result) { color: #135940; background: #d5efdf; font-weight: 700; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .steps button { display: flex; align-items: center; gap: .5rem; text-align: start; }
+    #level-3 { gap: min(var(--gap), 16px); }
+    #level-3 > .lesson-heading { padding-bottom: min(var(--gap), 16px); }
+    .balance-lesson {
+      display: grid;
+      grid-template-areas: "equation" "controls" "board";
+      align-items: start;
+      gap: clamp(8px, 1.4vw, 16px);
+    }
+    .balance-lesson > .formula { grid-area: equation; }
+    .balance-lesson > .board { grid-area: board; }
+    .balance-controls { grid-area: controls; display: grid; min-width: 0; gap: 8px; }
+    .balance-controls .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .balance-controls .steps button { min-width: 0; gap: .35rem; padding: .35rem .5rem; }
+    #balance-svg { display: block; width: min(100%, 810px); max-height: 54vh; }
+    .balance-expanded { flex-basis: 100%; color: var(--muted); }
+    .balance-lesson.is-equation-only > .formula {
+      display: grid;
+      justify-items: center;
+      gap: .55rem;
+      padding: clamp(16px, 3.2vw, 36px) .75rem;
+    }
+    .balance-lesson.is-equation-only .balance-expanded { font-size: clamp(1.15rem, 2.6vw, 1.7rem); }
+    .balance-result {
+      display: block;
+      font-size: clamp(1.75rem, 4.2vw, 3.25rem);
+      line-height: 1.2;
+      animation: balance-equation-in 300ms cubic-bezier(.2, .8, .2, 1) both;
+    }
+    .balance-equation-status { max-width: 36ch; font-size: clamp(.875rem, 1.4vw, 1rem); font-weight: 400; color: var(--muted); }
+    .balance-lesson:has(#l3-worksheet-check[data-step="roots"]:not(.is-revealed))
+      :is(#l3-equation-display, #l3-equation-status) {
+      display: none;
+    }
+    @keyframes balance-equation-in {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .balance-stack-label { paint-order: stroke fill; stroke: var(--board); stroke-width: 4; stroke-linejoin: round; }
+    .balance-beam-rotate { transition: transform .5s ease; transform-origin: 250px 113px; }
+    .balance-beam-rotate.is-tilted { transform: rotate(-6deg); }
+    .balance-arrival { animation: balance-land 480ms cubic-bezier(.2, .75, .3, 1) both; }
+
+    @keyframes balance-land {
+      from { transform: translateY(-30px); opacity: .25; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .board--laser { position: relative; }
+    .board--laser .diagram {
+      --unit: min(3.75rem, 6vh,
+        calc((var(--diagram-width) - 52px - 3 * var(--tile-gap)) / 6),
+        calc((var(--diagram-width) - 8px - 3 * var(--tile-gap)) / 7));
+      --square: calc(4 * var(--unit));
+      --placement-size: max(44px, var(--unit));
+      /* Reserve room for the buttons outside the tracks measured by the corner. */
+      --diagram-size: calc(6 * var(--unit) + 3 * var(--tile-gap) + var(--placement-size));
+      width: var(--diagram-size);
+      min-height: var(--diagram-size);
+      grid-template-columns: var(--square) max-content;
+      grid-template-rows: var(--square) max-content;
+      place-content: start;
+    }
+
+    .board--laser .diagram > .strips-right,
+    .board--laser .diagram > .strips-bottom { position: relative; }
+    .board--laser .diagram .half-tile {
+      font-family: "Times New Roman", serif;
+      font-size: clamp(.7rem, calc(.48 * var(--unit)), 1.1rem);
+    }
+    .board--laser .corner { color: #70470b; }
+    .board--laser .corner.is-filled { background: var(--tile-gold); border-style: solid; border-color: var(--tile-gold); color: #4d3200; }
+    .l4-placed:empty { display: none; }
+
+    .placement-slot {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px dashed var(--accent);
+      border-radius: 5px;
+      background: var(--paper);
+      color: var(--accent);
+    }
+
+    .placement-slot--right, .placement-slot--bottom { position: absolute; --slot-gap: var(--tile-gap); }
+    .l4-placed:empty + .placement-slot { --slot-gap: 0px; }
+    .placement-slot--right { top: 0; left: calc(100% + var(--slot-gap)); width: var(--placement-size); height: var(--square); }
+    .placement-slot--bottom { top: calc(100% + var(--slot-gap)); left: 0; width: var(--square); height: var(--placement-size); }
+    .placement-slot--gap { width: 100%; height: 100%; border: 0; padding: 4px; background: transparent; color: inherit; }
+    .placement-slot:enabled:hover, .placement-slot.is-drag-over {
+      translate: none;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .cut-pool {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 58px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+
+    .cut-pool .length-tile { width: 26px; height: 42px; }
+    .cut-pool .half-tile { font-size: .875rem; }
+    .cut-pool .length-tile[draggable="true"] { cursor: grab; }
+
+    .cut-stage {
+      --cut-duration: 2100ms;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: clamp(8px, 2vw, 16px);
+      padding: 16px;
+      border-radius: inherit;
+      text-align: center;
+    }
+
+    .cut-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cut-stage .math { font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 700; }
+    .cut-followup { display: grid; justify-items: center; gap: 6px; }
+    .cut-stage.is-cutting .cut-followup { visibility: hidden; }
+    .cut-visual { position: relative; display: flex; color: #fff; }
+
+    .cut-half {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: clamp(36px, 12vw, 56px);
+      height: clamp(112px, 35vw, 152px);
+      border-radius: 9px 0 0 9px;
+      background: var(--tile-rose);
+      transform: translateX(var(--cut-offset));
+    }
+
+    .cut-half--left { --cut-offset: -12px; }
+    .cut-half--right { --cut-offset: 12px; border-radius: 0 9px 9px 0; }
+    .cut-half::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--tile-green);
+      opacity: 0;
+    }
+
+    .cut-original {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+
+    .cut-beam {
+      position: absolute;
+      inset-block: -7px;
+      left: calc(50% - 1px);
+      width: 2px;
+      background: #ffdfd9;
+      box-shadow: 0 0 9px 2px #fb785d;
+      transform-origin: top;
+      opacity: 0;
+    }
+
+    .is-cutting .cut-half { animation: cut-separate var(--cut-duration) ease-out both; }
+    .is-cutting .cut-half::after, .is-cutting .cut-original { animation: cut-fade var(--cut-duration) ease-out both; }
+    .is-cutting .cut-beam { animation: cut-trace var(--cut-duration) ease-in-out both; }
+
+    @keyframes cut-trace {
+      0%, 15% { opacity: 0; transform: scaleY(0); }
+      18% { opacity: 1; transform: scaleY(0); }
+      55% { opacity: 1; transform: scaleY(1); }
+      64%, 100% { opacity: 0; transform: scaleY(1); }
+    }
+
+    @keyframes cut-separate {
+      0%, 55% { transform: translateX(0); }
+      77%, 100% { transform: translateX(var(--cut-offset)); }
+    }
+
+    @keyframes cut-fade {
+      0%, 53% { opacity: 1; }
+      68%, 100% { opacity: 0; }
+    }
+
+    @keyframes enter { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0; } }
+
+    @media (min-width: 760px) {
+      .layout-l1 { grid-template-columns: minmax(250px, 1fr) minmax(0, 2fr); }
+      .fill-board { grid-template-columns: minmax(0, 63vh) minmax(0, 17rem); justify-content: center; }
+      .fill-actions { display: grid; align-content: center; }
+    }
+
+    @media (min-width: 550px) and (max-width: 819px) {
+      .balance-controls .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 820px) {
+      .balance-lesson {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        grid-template-areas: "equation controls" "board controls";
+        grid-template-rows: auto 1fr;
+      }
+    }
+
+    @media (min-width: 1440px) {
+      :root { font-size: clamp(16px, min(1.05vw, 2.05vh), 38px); }
+      .formula { font-size: 1.65rem; }
+      .fill-actions button { min-height: 2.6rem; }
+    }
+
+    @media (max-width: 720px) {
+      .tile-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 650px) {
+      .level-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #tab-btn-0 { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 540px) {
+      body { font-size: .9375rem; }
+      .site-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+      }
+
+      .site-header > div { display: contents; }
+      .site-header h1 { grid-area: 1 / 1; }
+      .site-header p { grid-area: 2 / 1 / 3 / -1; margin-top: 0; }
+      #mute-btn { grid-area: 1 / 2; }
+      .steps, .derivation ol { grid-template-columns: 1fr; }
+      .steps button { width: 100%; }
+      .board--balance > .status { padding-inline: .5rem; }
+      .board--laser { padding-inline: 8px; }
+      .tile-guide-start, .fill-next { width: 100%; }
+    }
+
+    @media (min-width: 370px) and (max-width: 540px) {
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls > .pool, .controls > .l1-actions { grid-column: 1 / -1; }
+      .counter { display: grid; justify-content: start; gap: 4px; padding: 8px 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#activity" class="skip-link">跳到教具</a>
+  <header class="site-header wrap">
+    <div>
+      <h1>配方法幾何與代數互動教具</h1>
+      <p>用積木拼正方形，再用天平觀察等式如何保持平衡。</p>
+    </div>
+    <button type="button" id="mute-btn" onclick="toggleMute()">音效：開</button>
+  </header>
+
+  <nav class="wrap" aria-label="配方法關卡">
+    <div class="level-nav" role="tablist" aria-label="選擇關卡">
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-0" aria-controls="level-0" aria-selected="true" onclick="switchTab(0)">認識積木</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-1" aria-controls="level-1" aria-selected="false" tabindex="-1" onclick="switchTab(1)"><span class="tab-number">01</span>均分長條</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-2" aria-controls="level-2" aria-selected="false" tabindex="-1" onclick="switchTab(2)"><span class="tab-number">02</span>填滿缺口</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-4" aria-controls="level-4" aria-selected="false" tabindex="-1" onclick="switchTab(4)"><span class="tab-number">03</span>奇數項切割</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-3" aria-controls="level-3" aria-selected="false" tabindex="-1" onclick="switchTab(3)"><span class="tab-number">04</span>天平解題</button>
+    </div>
+  </nav>
+
+  <div class="lesson-history wrap" role="group" aria-label="教學步驟">
+    <button type="button" id="lesson-back" aria-controls="activity" disabled><span aria-hidden="true">←</span> 上一步</button>
+    <button type="button" class="primary" id="lesson-next" aria-controls="activity"><span id="lesson-next-label">下一步</span> <span aria-hidden="true">→</span></button>
+  </div>
+
+  <main class="lesson wrap" id="activity" tabindex="-1">
+    <section id="level-0" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-0">
+      <div class="formula formula--problem">
+        <span class="formula-label">今天要解的方程式</span>
+        <span class="math">x² + 6x + 4 = 0</span>
+      </div>
+      <div class="lesson-heading">
+        <div>
+          <h2>先看邊長，再算面積</h2>
+          <p><var class="math">x</var> 代表一段還不知道的長度。每塊積木的面積等於它的長乘以寬。</p>
+        </div>
+      </div>
+      <ul class="tile-guide">
+        <li class="tile-guide-card tile-guide-card--square">
+          <h3>藍色正方形</h3>
+          <div class="tile-guide-art" aria-hidden="true">
+            <div class="tile-guide-diagram math">
+              <span class="tile-guide-edge tile-guide-edge--top">x</span>
+              <span class="tile-guide-edge tile-guide-edge--side">x</span>
+              <span class="tile-guide-shape">x²</span>
+            </div>
+          </div>
+          <dl class="tile-guide-values">
+            <div><dt>邊長</dt><dd>四邊各長 <var class="math">x</var></dd></div>
+            <div><dt>面積</dt><dd class="math">x · x = x²</dd></div>
+          </dl>
+          <p class="tile-guide-use">當作拼圖的起點。</p>
+        </li>
+        <li class="tile-guide-card tile-guide-card--strip">
+          <h3>綠色長條</h3>
+          <div class="tile-guide-art" aria-hidden="true">
+            <div class="tile-guide-diagram math">
+              <span class="tile-guide-edge tile-guide-edge--top">x</span>
+              <span class="tile-guide-edge tile-guide-edge--side">1</span>
+              <span class="tile-guide-shape">x</span>
+            </div>
+          </div>
+          <dl class="tile-guide-values">
+            <div><dt>邊長</dt><dd>長 <var class="math">x</var>、寬 1</dd></div>
+            <div><dt>面積</dt><dd class="math">x · 1 = x</dd></div>
+          </dl>
+          <p class="tile-guide-use">第一關把長條分到兩側。</p>
+        </li>
+        <li class="tile-guide-card tile-guide-card--unit">
+          <h3>黃色小方塊</h3>
+          <div class="tile-guide-art" aria-hidden="true">
+            <div class="tile-guide-diagram math">
+              <span class="tile-guide-edge tile-guide-edge--top">1</span>
+              <span class="tile-guide-edge tile-guide-edge--side">1</span>
+              <span class="tile-guide-shape">1</span>
+            </div>
+          </div>
+          <dl class="tile-guide-values">
+            <div><dt>邊長</dt><dd>四邊各長 1</dd></div>
+            <div><dt>面積</dt><dd class="math">1 · 1 = 1</dd></div>
+          </dl>
+          <p class="tile-guide-use">第二關用它補缺口。</p>
+        </li>
+        <li class="tile-guide-card tile-guide-card--half">
+          <h3>紅色半長條</h3>
+          <div class="tile-guide-art" aria-hidden="true">
+            <div class="tile-guide-diagram math">
+              <span class="tile-guide-edge tile-guide-edge--top">x</span>
+              <span class="tile-guide-edge tile-guide-edge--side">½</span>
+              <span class="tile-guide-shape">½x</span>
+            </div>
+          </div>
+          <dl class="tile-guide-values">
+            <div><dt>邊長</dt><dd>長 <var class="math">x</var>、寬 ½</dd></div>
+            <div><dt>面積</dt><dd class="math">x · ½ = ½x</dd></div>
+          </dl>
+          <p class="tile-guide-use">第三關由綠色長條切出。</p>
+        </li>
+      </ul>
+      <div class="tile-guide-note">
+        <div class="signed-tiles math" aria-hidden="true">
+          <span class="signed-tile">+1</span>
+          <span class="signed-tile signed-tile--negative">−1</span>
+        </div>
+        <p>第四關天平上的小方塊長、寬都是 1。<span class="math">+1</span> 和 <span class="math">−1</span> 表示它們在等式中的數值。</p>
+      </div>
+      <button type="button" class="primary tile-guide-start" id="start-level-1" onclick="openLesson(1)">開始第一關</button>
+    </section>
+
+    <section id="level-1" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-1" hidden>
+      <div class="lesson-heading">
+        <div>
+          <h2 id="l1-heading" tabindex="-1">第一關　將長條均分到右側與下側</h2>
+        </div>
+        <div class="choice" role="group" aria-label="一次項係數">
+          <span>一次項係數 <var class="math">b</var></span>
+          <button type="button" id="l1-b4" aria-pressed="false" onclick="setLevel1B(4)">4</button>
+          <button type="button" id="l1-b6" aria-pressed="true" onclick="setLevel1B(6)">6</button>
+          <button type="button" id="l1-b8" aria-pressed="false" onclick="setLevel1B(8)">8</button>
+        </div>
+      </div>
+
+      <div class="l1-problem">
+        <h3>題目</h3>
+        <div class="l1-problem-content" aria-live="polite" aria-atomic="true">
+          <p class="math l1-problem-expression" id="l1-problem-expression">x² + 6x</p>
+          <p class="l1-problem-question">把 <span id="l1-problem-count">6</span> 條長條全部用完。右側和下側各放幾條，外框的長和寬才會一樣？</p>
+        </div>
+        <details id="l1-hint">
+          <summary>看提示</summary>
+          <p>正方形的兩邊一樣長。試著把長條總數除以 2。</p>
+        </details>
+      </div>
+
+      <div class="layout-l1">
+        <div class="controls">
+          <div class="pool">
+            <div class="pool-header">
+              <h3>待分配長條</h3>
+              <span class="pool-count" id="l1-pool-count">剩餘 6 條</span>
+            </div>
+            <div id="l1-pool" class="pool-tiles" aria-hidden="true"></div>
+          </div>
+          <div class="counter">
+            <h3>右側長條</h3>
+            <div class="counter-buttons">
+              <button type="button" aria-label="減少右側一條" onclick="changeL1Strips('right', -1)">−</button>
+              <output class="counter-value" id="l1-right-num" aria-label="右側長條數">0</output>
+              <button type="button" aria-label="增加右側一條" onclick="changeL1Strips('right', 1)">+</button>
+            </div>
+          </div>
+          <div class="counter">
+            <h3>下側長條</h3>
+            <div class="counter-buttons">
+              <button type="button" aria-label="減少下側一條" onclick="changeL1Strips('bottom', -1)">−</button>
+              <output class="counter-value" id="l1-bottom-num" aria-label="下側長條數">0</output>
+              <button type="button" aria-label="增加下側一條" onclick="changeL1Strips('bottom', 1)">+</button>
+            </div>
+          </div>
+          <div class="l1-actions">
+            <button type="button" id="l1-target-toggle" aria-pressed="true" aria-controls="l1-target-outline l1-target-caption" onclick="toggleLevel1Target()">正方形預覽</button>
+            <button type="button" onclick="resetLevel1()">收回所有長條</button>
+          </div>
+          <section class="worksheet-check" id="l1-worksheet-check" aria-labelledby="l1-worksheet-title" hidden>
+            <div class="worksheet-check-heading">
+              <h3 id="l1-worksheet-title"></h3>
+              <button type="button" class="primary" aria-controls="l1-worksheet-lines" aria-expanded="false">公布本步答案</button>
+            </div>
+            <div class="worksheet-check-lines" id="l1-worksheet-lines" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <div class="board board--stacked">
+          <div class="formula">
+            <span class="formula-label">外框長 · 寬</span>
+            <span class="math formula-part" id="l1-math-expr">x · x</span>
+          </div>
+          <div class="diagram-frame diagram-frame--target">
+            <div class="diagram diagram--target show-target" id="l1-diagram" aria-hidden="true">
+              <div class="square-tile math"><span class="square-size">x · x</span>x²</div>
+              <div class="strips-right" id="l1-right-strips-container"></div>
+              <div class="strips-bottom" id="l1-bottom-strips-container"></div>
+              <div class="corner math" id="l1-corner-gap" hidden></div>
+              <div class="target-outline" id="l1-target-outline"></div>
+            </div>
+            <p class="target-caption" id="l1-target-caption">虛線為目標正方形<span id="l1-target-side" hidden></span></p>
+          </div>
+          <p class="status" id="l1-status-msg" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="level-2" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-2" hidden>
+      <div class="lesson-heading">
+        <div>
+          <h2>第二關　補上缺口，完成正方形</h2>
+          <p>先猜缺口需要幾格，再點空白缺口或「加一格」逐格補齊。</p>
+        </div>
+        <div class="heading-actions">
+          <div class="choice">
+            <label for="l2-b-slider">一次項係數 <var class="math">b</var></label>
+            <input type="range" id="l2-b-slider" min="2" max="10" step="2" value="6" oninput="onL2SliderChange(this.value)">
+            <span id="l2-b-val" aria-hidden="true">6</span>
+          </div>
+          <button type="button" onclick="resetL2Gap()">清空缺口</button>
+        </div>
+      </div>
+
+      <div class="formula" id="l2-formula-display">
+        <span class="math formula-part">x² + <span id="l2-coefficient">6</span>x<span id="l2-addend" hidden> + <input type="text" class="formula-slot" id="l2-q1" inputmode="none" autocomplete="off" aria-label="補上的常數" data-keypad-active></span></span>
+        <span class="math formula-part" id="l2-equivalence" hidden>= (<input type="text" class="formula-slot formula-slot--expression" id="l2-q2" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="平方括號內的式子">)²</span>
+        <span class="formula-label fill-progress" id="l2-progress" role="status"></span>
+        <div class="fill-keypad" id="l2-keypad" role="group" aria-label="公式輸入鍵盤" hidden>
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="x" data-expression-key disabled>x</button>
+          <button type="button" data-key="+" data-expression-key disabled>+</button>
+          <button type="button" data-key="delete" aria-label="刪除">⌫</button>
+        </div>
+      </div>
+
+      <div class="board fill-board">
+        <div class="diagram-frame">
+          <div class="diagram diagram--units diagram--fill" id="l2-diagram">
+            <div class="measure measure-top measure-top-x math" aria-hidden="true">x</div>
+            <div class="measure measure-top measure-top-k math" id="l2-top-k-label" aria-hidden="true">3</div>
+            <div class="measure measure-side measure-side-x math" aria-hidden="true">x</div>
+            <div class="measure measure-side measure-side-k math" id="l2-left-k-label" aria-hidden="true">3</div>
+            <div class="square-tile math" aria-hidden="true">x²</div>
+            <div class="strips-right" id="l2-right-strips" aria-hidden="true"></div>
+            <div class="strips-bottom" id="l2-bottom-strips" aria-hidden="true"></div>
+            <button type="button" class="fill-gap" id="l2-gap" onclick="addL2BlockAuto()" aria-label="在缺口加一格"></button>
+            <div class="unit-grid" id="l2-grid-corner" role="group" aria-label="已補上的方格"></div>
+            <div class="fill-square-face math" id="l2-square-face" aria-hidden="true" hidden></div>
+            <div class="measure measure-top math fill-merged-measure fill-merged-measure--top" id="l2-square-top" aria-hidden="true" hidden></div>
+            <div class="measure measure-side math fill-merged-measure fill-merged-measure--side" id="l2-square-left" aria-hidden="true" hidden><span></span></div>
+          </div>
+        </div>
+        <div class="fill-controls">
+          <div class="fill-actions">
+            <button type="button" class="tile-action" id="l2-add-cell" onclick="addL2BlockAuto()"><span class="unit-key" aria-hidden="true">1</span>加一格</button>
+            <button type="button" class="primary" id="l2-fill-all" onclick="autoFillL2()">填滿缺口</button>
+            <button type="button" class="primary fill-merge-button" id="l2-confirm-square" onclick="toggleL2Square()" aria-controls="l2-square-face l2-square-confirmation" aria-expanded="false" disabled>合成正方形</button>
+          </div>
+          <section class="worksheet-check" id="l2-worksheet-check" aria-labelledby="l2-worksheet-title">
+            <div class="worksheet-check-heading">
+              <h3 id="l2-worksheet-title">學習單答案</h3>
+              <button type="button" class="primary" aria-controls="l2-worksheet-lines" aria-expanded="false">公布本步答案</button>
+            </div>
+            <div class="worksheet-check-lines" id="l2-worksheet-lines" aria-live="polite">
+              <p class="math">缺口的長 × 寬 <span class="formula-part"><span data-answer="3">&nbsp;</span> × <span data-answer="3">&nbsp;</span> = <span data-answer="9">&nbsp;</span></span></p>
+              <p class="math formula-part">x² + 6x + <span data-answer="9">&nbsp;</span> = (x + <span data-answer="3">&nbsp;</span>)²</p>
+            </div>
+          </section>
+        </div>
+        <div class="status" id="l2-square-confirmation" data-state="success" role="group" aria-labelledby="l2-square-heading" aria-describedby="l2-square-definition" hidden>
+          <h3 id="l2-square-heading">拼成正方形了！</h3>
+          <p id="l2-square-prompt">填對上方兩個空格後，就會顯示面積。</p>
+          <p id="l2-square-explanation" hidden>四邊各長 <strong class="math" id="l2-square-side"></strong>，面積是 <strong class="math" id="l2-square-area"></strong>。</p>
+          <p id="l2-square-definition">湊成正方形後，面積可以寫成邊長的平方。像這樣能寫成一次式平方的二次式，叫做<strong>完全平方式</strong>。</p>
+        </div>
+      </div>
+
+      <div class="derivation" id="l2-derivation-card" hidden>
+        <h3>從原式到完全平方式</h3>
+        <ol>
+          <li><span>原始二次式</span><span class="math" id="l2-step1-text"></span></li>
+          <li><span>補上 <span class="math">(b/2)²</span></span><span class="math" id="l2-step2-text"></span></li>
+          <li><span>寫成完全平方式</span><span class="math" id="l2-step3-text"></span></li>
+        </ol>
+      </div>
+      <button type="button" class="primary fill-next" id="l2-next" onclick="openLesson(4)" hidden>下一關　奇數項切割</button>
+    </section>
+
+    <section id="level-4" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-4" hidden>
+      <div class="lesson-heading">
+        <div>
+          <h2 tabindex="-1">第三關　奇數條長條怎麼均分？</h2>
+          <p>點圖上的「＋」或拖曳積木，先在右側和下側各放 2 條。</p>
+        </div>
+        <button type="button" id="l4-reset" onclick="resetL4()">重置過程</button>
+      </div>
+
+      <div class="prediction" id="l4-prediction" hidden>
+        <p><strong>先猜一猜。</strong> 兩側各放了 2 條。剩下的 1 條怎麼分，才能讓兩側增加一樣多？</p>
+      </div>
+
+      <div class="steps" role="group" aria-label="奇數項配方步驟">
+        <button type="button" id="l4-btn-1" class="primary" onclick="runL4Step1()"><span class="step-number" aria-hidden="true">1</span>兩側各放 2 條</button>
+        <button type="button" id="l4-btn-2" onclick="runL4Step2()" aria-controls="l4-cut-stage" disabled><span class="step-number" aria-hidden="true">2</span>切開最後一條</button>
+        <button type="button" id="l4-btn-3" onclick="runL4Step3()" disabled><span class="step-number" aria-hidden="true">3</span>補上正方形缺口</button>
+      </div>
+      <section class="worksheet-check" id="l4-worksheet-check" aria-labelledby="l4-worksheet-title" hidden>
+        <div class="worksheet-check-heading">
+          <h3 id="l4-worksheet-title"></h3>
+          <button type="button" class="primary" aria-controls="l4-worksheet-lines" aria-expanded="false">公布本步答案</button>
+        </div>
+        <div class="worksheet-check-lines" id="l4-worksheet-lines" aria-live="polite"></div>
+      </section>
+
+      <div class="board board--stacked board--laser">
+        <div class="formula math">x² + 5x</div>
+        <div class="diagram-frame">
+          <div class="diagram">
+            <div class="square-tile math" aria-hidden="true">x²</div>
+            <div class="strips-right">
+              <div class="strips-right l4-placed" id="l4-right-area" aria-hidden="true"></div>
+              <button type="button" class="placement-slot placement-slot--right" id="l4-place-right" aria-label="在右側放一條" onclick="placeL4Strip('right')">＋</button>
+            </div>
+            <div class="strips-bottom">
+              <div class="strips-bottom l4-placed" id="l4-bottom-area" aria-hidden="true"></div>
+              <button type="button" class="placement-slot placement-slot--bottom" id="l4-place-bottom" aria-label="在下側放一條" onclick="placeL4Strip('bottom')">＋</button>
+            </div>
+            <div class="corner math" id="l4-corner-area" hidden>
+              <span id="l4-corner-label">缺口</span>
+              <button type="button" class="placement-slot placement-slot--gap" id="l4-fill-gap" onclick="runL4Step3()" hidden>補缺口</button>
+            </div>
+          </div>
+        </div>
+        <div id="l4-pool-strip" class="cut-pool">
+          <span>待分配區</span>
+          <div id="l4-pool-content" class="pool-tiles" aria-hidden="true"></div>
+          <span role="status" id="l4-status">剩 5 條</span>
+        </div>
+        <div class="cut-stage" id="l4-cut-stage" role="group" aria-labelledby="l4-cut-heading" tabindex="-1" hidden>
+          <h3 id="l4-cut-heading">沿中線切開長條</h3>
+          <div class="cut-visual math" aria-hidden="true">
+            <span class="cut-half cut-half--left">½x</span>
+            <span class="cut-half cut-half--right">½x</span>
+            <span class="cut-original">x</span>
+            <span class="cut-beam"></span>
+          </div>
+          <div class="cut-followup">
+            <p class="math" id="l4-cut-summary">x = ½x + ½x</p>
+            <p id="l4-cut-question">兩個半條要放在哪裡，兩側才會一樣長？</p>
+            <button type="button" class="primary" id="l4-cut-next" aria-describedby="l4-cut-summary l4-cut-question" onclick="continueL4Cut()">回到積木</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="l4-result-card" class="formula math" role="status" hidden>
+        <span class="formula-part">x² + 5x + <span class="fraction" role="math" aria-label="四分之二十五"><span>25</span><span>4</span></span></span>
+        <span class="formula-part">= (x + <span class="fraction" role="math" aria-label="二分之五"><span>5</span><span>2</span></span>)²</span>
+      </div>
+    </section>
+
+    <section id="level-3" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-3" hidden>
+      <div class="lesson-heading">
+        <div>
+          <h2 tabindex="-1">第四關　用配方法解方程式</h2>
+          <p id="l3-intro">先用天平配方，再開平方求出 x。</p>
+        </div>
+      </div>
+
+      <div class="balance-lesson">
+        <div class="formula formula--problem">
+          <span class="formula-label" id="l3-problem-label">要解的方程式</span>
+          <span class="math balance-expanded" id="l3-expanded-equation" hidden></span>
+          <span class="math" id="l3-equation-display">x² + 6x + 4 = 0</span>
+          <p class="balance-equation-status" id="l3-equation-status" role="status" hidden></p>
+        </div>
+
+        <div class="balance-controls">
+          <div class="steps" role="group" aria-label="配方法解題步驟">
+            <button type="button" id="l3-btn-1" aria-pressed="false" onclick="setL3Step(1)"><span class="step-number" aria-hidden="true">1</span><span>把 <span class="math">+4</span> 移到右邊</span></button>
+            <button type="button" id="l3-btn-2" aria-pressed="false" onclick="setL3Step(2)"><span class="step-number" aria-hidden="true">2</span><span id="l3-add-left">左盤加 9</span></button>
+            <button type="button" id="l3-btn-3" aria-pressed="false" onclick="setL3Step(3)"><span class="step-number" aria-hidden="true">3</span><span id="l3-add-right">右盤也加 9，左邊配成平方</span></button>
+            <button type="button" id="l3-btn-4" aria-pressed="false" onclick="setL3Step(4)" disabled><span class="step-number" aria-hidden="true">4</span>化簡右盤</button>
+            <button type="button" id="l3-btn-5" aria-pressed="false" onclick="setL3Step(5)" disabled><span class="step-number" aria-hidden="true">5</span><span id="l3-root-action">開平方</span></button>
+            <button type="button" id="l3-btn-6" aria-pressed="false" onclick="setL3Step(6)" disabled><span class="step-number" aria-hidden="true">6</span><span id="l3-subtract-side">兩邊同減 3</span></button>
+          </div>
+          <section class="worksheet-check" id="l3-worksheet-check" aria-labelledby="l3-worksheet-title" hidden>
+            <div class="worksheet-check-heading">
+              <h3 id="l3-worksheet-title"></h3>
+              <button type="button" class="primary" aria-controls="l3-worksheet-lines" aria-expanded="false">公布本步答案</button>
+            </div>
+            <div class="worksheet-check-lines" id="l3-worksheet-lines" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <div class="board board--stacked board--balance">
+          <svg id="balance-svg" viewBox="0 -12 500 252" role="img" aria-label="方程式天平">
+            <polygon points="250,210 210,230 290,230" fill="#64748b"/>
+            <rect x="245" y="113" width="10" height="102" rx="3" fill="#475569"/>
+            <circle cx="250" cy="113" r="10" fill="#334155"/>
+            <g id="balance-beam" class="balance-beam-rotate">
+              <rect x="50" y="109" width="400" height="8" rx="4" fill="#94a3b8"/>
+              <line x1="102" y1="113" x2="102" y2="165" stroke="#cbd5e1" stroke-width="3"/>
+              <path d="M 16,165 H 188 L 168,180 H 36 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="398" y1="113" x2="398" y2="165" stroke="#cbd5e1" stroke-width="3"/>
+              <path d="M 312,165 H 484 L 464,180 H 332 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="2"/>
+              <g id="left-pan-content" transform="translate(16, 165)">
+              </g>
+              <g id="right-pan-content" transform="translate(312, 165)">
+              </g>
+            </g>
+          </svg>
+          <p class="status" id="l3-status" role="status">天平兩端平衡。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 音效
+    let audioCtx = null;
+    let isMuted = false;
+    let laserOutput = null;
+
+    function initAudio() {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return false;
+      if (!audioCtx) audioCtx = new Audio();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return true;
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('mute-btn').textContent = isMuted ? '音效：關' : '音效：開';
+      if (isMuted) stopLaserSound();
+      else playPopSound();
+    }
+
+    function playPopSound() {
+      if (isMuted || !initAudio()) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    }
+
+    function stopLaserSound() {
+      if (!laserOutput) return;
+      laserOutput.gain.setTargetAtTime(0, audioCtx.currentTime, 0.007);
+      laserOutput = null;
+    }
+
+    function playLaserSound(duration) {
+      if (isMuted || !initAudio()) return;
+      stopLaserSound();
+      const output = audioCtx.createGain();
+      output.connect(audioCtx.destination);
+      laserOutput = output;
+
+      const start = audioCtx.currentTime;
+      // Match the beam and separation keyframes.
+      const trace = start + duration * 0.18;
+      const impact = start + duration * 0.55;
+      const sweep = impact - trace;
+
+      function playLayer(source, { when, length, attack, peak, sustain, filter }) {
+        const envelope = audioCtx.createGain();
+        envelope.gain.setValueAtTime(0.0001, when);
+        envelope.gain.exponentialRampToValueAtTime(peak, when + attack);
+        if (sustain) envelope.gain.exponentialRampToValueAtTime(peak * sustain, when + length * 0.78);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, when + length);
+        if (filter) source.connect(filter).connect(envelope);
+        else source.connect(envelope);
+        envelope.connect(output);
+        source.start(when);
+        source.stop(when + length);
+        return source;
+      }
+
+      function playTone(type, from, to, timing) {
+        const source = audioCtx.createOscillator();
+        source.type = type;
+        source.frequency.setValueAtTime(from, timing.when);
+        source.frequency.exponentialRampToValueAtTime(to, timing.when + timing.length);
+        return playLayer(source, timing);
+      }
+
+      const noise = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * Math.max(sweep, 0.12)), audioCtx.sampleRate);
+      const samples = noise.getChannelData(0);
+      for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+
+      function playNoise(from, to, timing) {
+        const source = audioCtx.createBufferSource();
+        source.buffer = noise;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(from, timing.when);
+        filter.frequency.exponentialRampToValueAtTime(to, timing.when + timing.length);
+        playLayer(source, { ...timing, filter });
+      }
+
+      const charge = trace - start;
+      playTone('triangle', 110, 550, { when: start, length: charge + 0.025, attack: charge * 0.8, peak: 0.11 });
+      playTone('triangle', 1900, 450, { when: trace, length: sweep, attack: 0.014, peak: 0.1, sustain: 0.35 });
+      playNoise(3200, 1000, { when: trace, length: sweep, attack: sweep * 0.16, peak: 0.42, sustain: 0.32 });
+      playTone('triangle', 210, 58, { when: impact, length: 0.18, attack: 0.008, peak: 0.23 });
+      playNoise(4700, 1800, { when: impact, length: 0.12, attack: 0.004, peak: 0.48 });
+      const tail = playTone('sine', 1450, 940, { when: impact, length: 0.27, attack: 0.015, peak: 0.05 });
+      tail.onended = () => {
+        output.disconnect();
+        if (laserOutput === output) laserOutput = null;
+      };
+    }
+
+    function playSuccessSound() {
+      if (isMuted || !initAudio()) return;
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.09);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.09 + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + idx * 0.09);
+        osc.stop(audioCtx.currentTime + idx * 0.09 + 0.25);
+      });
+    }
+
+    function playThudSound() {
+      if (isMuted || !initAudio()) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.2);
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.2);
+    }
+
+    // 關卡分頁
+    const tabButtons = [...document.querySelectorAll('.tab-btn')];
+    const lessonBack = document.getElementById('lesson-back');
+    const lessonNext = document.getElementById('lesson-next');
+    const lessonNextLabel = document.getElementById('lesson-next-label');
+    const lessonHistory = [];
+    let activeLesson = 0;
+
+    function rememberLessonStep(restore) {
+      lessonHistory.push({ tab: activeLesson, restore });
+      lessonBack.disabled = false;
+    }
+
+    lessonBack.addEventListener('click', () => {
+      const previous = lessonHistory.pop();
+      if (!previous) return;
+      if (previous.tab !== activeLesson) {
+        showLessonTab(previous.tab);
+        document.getElementById('activity').scrollIntoView({ block: 'start' });
+      }
+      previous.restore?.();
+      lessonBack.disabled = lessonHistory.length === 0;
+      if (lessonBack.disabled) document.getElementById(`tab-btn-${activeLesson}`).focus({ preventScroll: true });
+      playPopSound();
+    });
+
+    const lessonAdvance = {
+      0: () => advanceToLesson(1),
+      1: advanceLevel1,
+      2: advanceLevel2,
+      4: advanceLevel4,
+      3: () => setL3Step(l3_step + 1)
+    };
+
+    lessonNext.addEventListener('click', () => {
+      if (lessonNext.getAttribute('aria-disabled') === 'true') return;
+      lessonNext.focus({ preventScroll: true });
+      lessonAdvance[activeLesson]();
+    });
+
+    function updateLessonNext() {
+      const balanceNext = activeLesson === 3 ? document.getElementById(`l3-btn-${l3_step + 1}`) : null;
+      const complete = activeLesson === 3 && (!balanceNext || balanceNext.disabled);
+      const cutting = activeLesson === 4 && l4CutStage.classList.contains('is-cutting');
+      lessonNext.setAttribute('aria-disabled', complete || cutting);
+      lessonNextLabel.textContent = complete ? '已完成' : '下一步';
+    }
+
+    function advanceToLesson(tabId) {
+      switchTab(tabId);
+      document.getElementById('activity').scrollIntoView({ block: 'start' });
+    }
+
+    function switchTab(tabId) {
+      if (tabId === activeLesson) return;
+      const fromCutting = activeLesson === 4;
+      const enteringBalance = tabId === 3 && (activeLesson === 2 || fromCutting);
+      rememberLessonStep(enteringBalance ? captureLevel3() : undefined);
+      showLessonTab(tabId);
+      if (enteringBalance) startBalanceLesson(fromCutting);
+      playPopSound();
+    }
+
+    function sizeDiagram(frame) {
+      const width = frame.clientWidth;
+      if (width > 0) {
+        frame.querySelector('.diagram').style.setProperty('--diagram-width', `${width}px`);
+      }
+    }
+
+    function showLessonTab(tabId) {
+      if (tabId !== 4) stopLaserSound();
+      activeLesson = tabId;
+      tabButtons.forEach(button => {
+        const panelId = button.getAttribute('aria-controls');
+        const selected = panelId === `level-${tabId}`;
+        button.setAttribute('aria-selected', selected);
+        button.tabIndex = selected ? 0 : -1;
+        const panel = document.getElementById(panelId);
+        panel.hidden = !selected;
+        if (selected) panel.querySelectorAll('.diagram-frame').forEach(sizeDiagram);
+      });
+      updateLessonNext();
+    }
+
+    function openLesson(tabId) {
+      switchTab(tabId);
+      document.querySelector(`#level-${tabId} h2`).focus();
+    }
+
+    document.querySelector('.level-nav').addEventListener('keydown', event => {
+      const index = tabButtons.indexOf(event.target);
+      if (index < 0) return;
+
+      let next = index;
+      switch (event.key) {
+        case 'ArrowLeft': next = (index + tabButtons.length - 1) % tabButtons.length; break;
+        case 'ArrowRight': next = (index + 1) % tabButtons.length; break;
+        case 'Home': next = 0; break;
+        case 'End': next = tabButtons.length - 1; break;
+        default: return;
+      }
+
+      event.preventDefault();
+      tabButtons[next].click();
+      tabButtons[next].focus();
+    });
+
+    function createLengthTile(half = false) {
+      const strip = document.createElement('div');
+      strip.className = half ? 'length-tile half-tile math' : 'length-tile math';
+      strip.textContent = half ? '½x' : 'x';
+      return strip;
+    }
+
+    function renderStrips(container, count, half = false) {
+      container.replaceChildren();
+      for (let index = 0; index < count; index++) {
+        container.appendChild(createLengthTile());
+      }
+      if (half) container.appendChild(createLengthTile(true));
+    }
+
+    // 學習單對照採用課堂例題的係數。
+    const worksheetSteps = {
+      distribute: {
+        title: '第一關　把長條分到兩側',
+        lines: `<p>每條綠色長條的面積是 <span class="math" data-answer="x"></span>。</p>
+          <p>右側放 <span data-answer="3"></span> 條，下側放 <span data-answer="3"></span> 條。</p>`
+      },
+      halve: {
+        title: '第三關　均分最後一條',
+        lines: `<p>每側再放 <span data-answer="1/2"></span> 條。</p>
+          <p class="math">缺口邊長　2 + <span data-answer="1/2"></span> = <span data-answer="5/2"></span></p>`
+      },
+      oddSquare: {
+        title: '第三關　把奇數項配成完全平方式',
+        lines: `<p class="math">缺口的面積　(<span data-answer="5/2"></span>)² = <span data-answer="25/4"></span></p>
+          <p class="math">x² + 5x + <span data-answer="25/4"></span> = (x + <span data-answer="5/2"></span>)²</p>`
+      },
+      move: {
+        title: '第四關第 1 步　移項',
+        lines: `<p class="math">x² + 6x + 4 − <span data-answer="4"></span> = 0 − <span data-answer="4"></span></p>
+          <p class="math">x² + 6x = <span data-answer="−4"></span></p>`
+      },
+      add: {
+        title: '第四關第 2 步　兩邊同加',
+        lines: `<p class="math">x² + 6x + <span data-answer="9"></span> = −4 + <span data-answer="9"></span></p>
+          <p class="math">(x + <span data-answer="3"></span>)² = <span data-answer="−4"></span> + <span data-answer="9"></span></p>`
+      },
+      simplify: {
+        title: '第四關第 3 步　化簡右盤',
+        lines: `<p class="math"><span data-answer="−4"></span> + <span data-answer="9"></span> = <span data-answer="5"></span></p>
+          <p class="math">(x + 3)² = <span data-answer="5"></span></p>`
+      },
+      roots: {
+        title: '第四關第 4 步　開平方',
+        lines: `<p class="math">x + <span data-answer="3"></span> = ±<math><msqrt><mtext><span data-answer="5"></span></mtext></msqrt></math></p>`
+      },
+      solve: {
+        title: '第四關第 5 步　求出兩個解',
+        lines: `<p class="math">x + <span data-answer="3"></span> − <span data-answer="3"></span> = ±<math><msqrt><mtext><span data-answer="5"></span></mtext></msqrt></math> − <span data-answer="3"></span></p>
+          <p class="math"><span class="formula-part">x = <span class="worksheet-result"><span>−3 ± ${squareRootMarkup(5)}</span></span></span></p>`
+      }
+    };
+    const balanceWorksheetSteps = ['', 'move', '', 'add', 'simplify', 'roots', 'solve'];
+
+    function setWorksheetAnswers(panel, revealed) {
+      panel.classList.toggle('is-revealed', revealed);
+      const button = panel.querySelector('button');
+      button.setAttribute('aria-expanded', revealed);
+      button.textContent = revealed ? '收起本步答案' : '公布本步答案';
+      for (const answer of panel.querySelectorAll('[data-answer]')) {
+        answer.textContent = revealed ? answer.dataset.answer : '\u00a0';
+      }
+    }
+
+    function renderWorksheetStep(level, key, content = worksheetSteps[key]) {
+      const panel = document.getElementById(`l${level}-worksheet-check`);
+      if ((panel.dataset.step || '') === key) return;
+      panel.dataset.step = key;
+      panel.hidden = !key;
+      const lines = panel.querySelector('.worksheet-check-lines');
+      if (!key) {
+        lines.replaceChildren();
+        return;
+      }
+
+      panel.querySelector('h3').textContent = `學習單｜${content.title}`;
+      lines.innerHTML = content.lines;
+      setWorksheetAnswers(panel, false);
+    }
+
+    for (const button of document.querySelectorAll('.worksheet-check-heading > button')) {
+      const panel = button.closest('.worksheet-check');
+      button.addEventListener('click', () => {
+        const revealed = panel.classList.contains('is-revealed');
+        rememberLessonStep(() => setWorksheetAnswers(panel, revealed));
+        setWorksheetAnswers(panel, !revealed);
+        if (!revealed) panel.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    // 第一關：將一次項拆到兩側
+    let l1_b = 6;
+    let l1_right = 0;
+    let l1_bottom = 0;
+    const l1Hint = document.getElementById('l1-hint');
+    const l1TargetOutline = document.getElementById('l1-target-outline');
+
+    function rememberLevel1Step() {
+      const state = {
+        b: l1_b, right: l1_right, bottom: l1_bottom, hintOpen: l1Hint.open, targetVisible: !l1TargetOutline.hidden
+      };
+      const worksheet = document.getElementById('l1-worksheet-check');
+      const revealed = worksheet.classList.contains('is-revealed');
+      rememberLessonStep(() => {
+        setLevel1Coefficient(state.b);
+        l1_right = state.right;
+        l1_bottom = state.bottom;
+        l1Hint.open = state.hintOpen;
+        setLevel1Target(state.targetVisible);
+        renderLevel1();
+        setWorksheetAnswers(worksheet, revealed);
+      });
+    }
+
+    l1Hint.querySelector('summary').addEventListener('click', rememberLevel1Step);
+
+    function setLevel1B(value) {
+      if (value !== l1_b || l1_right || l1_bottom || l1Hint.open) rememberLevel1Step();
+      setLevel1Coefficient(value);
+      resetLevel1(false);
+    }
+
+    function setLevel1Coefficient(value) {
+      l1_b = value;
+      document.getElementById('l1-problem-expression').textContent = `x² + ${l1_b}x`;
+      document.getElementById('l1-problem-count').textContent = l1_b;
+      for (const coefficient of [4, 6, 8]) {
+        document.getElementById(`l1-b${coefficient}`).setAttribute('aria-pressed', coefficient === l1_b);
+      }
+    }
+
+    function changeL1Strips(side, delta) {
+      const remaining = l1_b - l1_right - l1_bottom;
+      if (delta > 0 && remaining === 0) return;
+      const placed = side === 'right' ? l1_right : l1_bottom;
+      if (placed + delta < 0) return;
+      rememberLevel1Step();
+
+      if (side === 'right') {
+        l1_right += delta;
+      } else {
+        l1_bottom += delta;
+      }
+      if (l1_right === l1_b / 2 && l1_bottom === l1_b / 2) {
+        playSuccessSound();
+      } else {
+        playPopSound();
+      }
+      renderLevel1();
+    }
+
+    function advanceLevel1() {
+      const half = l1_b / 2;
+      if (l1_right === half && l1_bottom === half) {
+        advanceToLesson(2);
+        return;
+      }
+      rememberLevel1Step();
+      l1_right = l1_bottom = half;
+      playSuccessSound();
+      renderLevel1();
+      document.getElementById('l1-diagram').scrollIntoView({ block: 'nearest' });
+    }
+
+    function resetLevel1(recordStep = true) {
+      if (recordStep && (l1_right || l1_bottom || l1Hint.open)) rememberLevel1Step();
+      l1_right = 0;
+      l1_bottom = 0;
+      l1Hint.open = false;
+      playPopSound();
+      renderLevel1();
+    }
+
+    function toggleLevel1Target() {
+      rememberLevel1Step();
+      setLevel1Target(l1TargetOutline.hidden);
+      playPopSound();
+    }
+
+    function setLevel1Target(visible) {
+      document.getElementById('l1-target-toggle').setAttribute('aria-pressed', visible);
+      l1TargetOutline.hidden = !visible;
+      l1TargetOutline.parentElement.classList.toggle('show-target', visible);
+      document.getElementById('l1-target-caption').hidden = !visible;
+    }
+
+    function renderLevel1() {
+      const remaining = l1_b - l1_right - l1_bottom;
+      const half = l1_b / 2;
+      const complete = remaining === 0 && l1_right === l1_bottom;
+      renderWorksheetStep(1, complete && l1_b === 6 ? 'distribute' : '');
+      document.getElementById('l1-diagram').style.setProperty('--target-strips', half);
+      const targetSide = document.getElementById('l1-target-side');
+      targetSide.hidden = !complete;
+      targetSide.textContent = complete ? `，邊長 x + ${half}` : '';
+      renderStrips(document.getElementById('l1-pool'), remaining);
+      renderStrips(document.getElementById('l1-right-strips-container'), l1_right);
+      renderStrips(document.getElementById('l1-bottom-strips-container'), l1_bottom);
+
+      document.getElementById('l1-pool-count').textContent = `剩餘 ${remaining} 條`;
+      document.getElementById('l1-right-num').value = l1_right;
+      document.getElementById('l1-bottom-num').value = l1_bottom;
+
+      const corner = document.getElementById('l1-corner-gap');
+      corner.hidden = l1_right === 0 || l1_bottom === 0;
+      corner.textContent = `${l1_right}·${l1_bottom}`;
+
+      const width = l1_right > 0 ? `(x + ${l1_right})` : 'x';
+      const height = l1_bottom > 0 ? `(x + ${l1_bottom})` : 'x';
+      document.getElementById('l1-math-expr').textContent = `${width} · ${height}`;
+
+      const status = document.getElementById('l1-status-msg');
+      if (remaining > 0) {
+        status.dataset.state = '';
+        status.textContent = `還有 ${remaining} 條未分配。比較右側和下側的長度。`;
+      } else if (complete) {
+        status.dataset.state = 'success';
+        status.textContent = `兩側各加了 ${half} 個單位，所以長和寬都是 x + ${half}。猜對了嗎？`;
+      } else {
+        status.dataset.state = 'retry';
+        status.textContent = `右側 ${l1_right} 條、下側 ${l1_bottom} 條，外框的長和寬不同。再試一次！`;
+      }
+    }
+
+    // 第二關：填補單位方格
+    let l2_b = 6;
+    const l2FilledCells = new Set();
+    let l2Merged = false;
+    const l2ConstantInput = document.getElementById('l2-q1');
+    const l2ExpressionInput = document.getElementById('l2-q2');
+    const l2Keypad = document.getElementById('l2-keypad');
+    let l2ActiveInput = l2ConstantInput;
+
+    function rememberLevel2Step() {
+      const state = {
+        b: l2_b, cells: [...l2FilledCells], merged: l2Merged,
+        constant: l2ConstantInput.value, expression: l2ExpressionInput.value,
+        activeInput: l2ActiveInput, start: l2ActiveInput.selectionStart, end: l2ActiveInput.selectionEnd
+      };
+      rememberLessonStep(() => {
+        setLevel2Coefficient(state.b);
+        l2FilledCells.clear();
+        for (const index of state.cells) l2FilledCells.add(index);
+        l2Merged = state.merged;
+        l2ConstantInput.value = state.constant;
+        l2ExpressionInput.value = state.expression;
+        selectL2Input(state.activeInput);
+        state.activeInput.setSelectionRange(state.start, state.end);
+        renderLevel2();
+      });
+    }
+
+    function selectL2Input(input) {
+      l2ActiveInput = input;
+      const expressionSelected = input === l2ExpressionInput;
+      l2ConstantInput.toggleAttribute('data-keypad-active', !expressionSelected);
+      l2ExpressionInput.toggleAttribute('data-keypad-active', expressionSelected);
+      for (const button of l2Keypad.querySelectorAll('[data-expression-key]')) {
+        button.disabled = !expressionSelected;
+      }
+    }
+
+    l2ConstantInput.addEventListener('focus', () => selectL2Input(l2ConstantInput));
+    l2ExpressionInput.addEventListener('focus', () => selectL2Input(l2ExpressionInput));
+    for (const input of [l2ConstantInput, l2ExpressionInput]) {
+      input.addEventListener('beforeinput', rememberLevel2Step);
+      input.addEventListener('input', renderLevel2);
+    }
+    l2Keypad.addEventListener('click', event => {
+      const button = event.target.closest('button[data-key]');
+      if (!button || l2Keypad.hidden) return;
+      const { selectionStart: start, selectionEnd: end } = l2ActiveInput;
+      const key = button.dataset.key;
+      if (key === 'delete' && start === 0 && end === 0) return;
+      rememberLevel2Step();
+      if (key === 'delete') {
+        l2ActiveInput.setRangeText('', start === end ? Math.max(0, start - 1) : start, end, 'end');
+      } else {
+        l2ActiveInput.setRangeText(key, start, end, 'end');
+      }
+      renderLevel2();
+    });
+
+    function onL2SliderChange(value) {
+      if (Number(value) === l2_b) return;
+      rememberLevel2Step();
+      setLevel2Coefficient(value);
+      resetL2Gap(false);
+    }
+
+    function setLevel2Coefficient(value) {
+      l2_b = Number(value);
+      document.getElementById('l2-b-slider').value = l2_b;
+      document.getElementById('l2-b-val').textContent = l2_b;
+    }
+
+    function resetL2Gap(recordStep = true) {
+      if (recordStep && (l2FilledCells.size || l2ConstantInput.value || l2ExpressionInput.value)) rememberLevel2Step();
+      l2FilledCells.clear();
+      l2Merged = false;
+      l2ConstantInput.value = '';
+      l2ExpressionInput.value = '';
+      selectL2Input(l2ConstantInput);
+      playPopSound();
+      renderLevel2();
+    }
+
+    function addL2BlockAuto() {
+      const required = (l2_b / 2) ** 2;
+      let next = 0;
+      while (l2FilledCells.has(next)) next++;
+      if (next < required) toggleL2Cell(next);
+    }
+
+    function autoFillL2() {
+      const required = (l2_b / 2) ** 2;
+      if (l2FilledCells.size === required) return;
+      rememberLevel2Step();
+      for (let index = 0; index < required; index++) l2FilledCells.add(index);
+      updateL2Gap();
+    }
+
+    function toggleL2Cell(index) {
+      rememberLevel2Step();
+      const removed = l2FilledCells.delete(index);
+      if (!removed) l2FilledCells.add(index);
+      const removedCellHadFocus = removed && document.activeElement === document.getElementById('l2-grid-corner').children[index];
+      l2Merged = false;
+      updateL2Gap();
+      if (removedCellHadFocus) document.getElementById('l2-gap').focus({ preventScroll: true });
+    }
+
+    function advanceLevel2() {
+      const side = l2_b / 2;
+      const incomplete = getL2IncompleteInput(side);
+      if (l2FilledCells.size !== side ** 2) {
+        autoFillL2();
+        document.getElementById('l2-diagram').scrollIntoView({ block: 'nearest' });
+      } else if (!l2Merged) {
+        toggleL2Square();
+      } else if (incomplete) {
+        document.getElementById('l2-formula-display').scrollIntoView({ block: 'nearest' });
+        incomplete.focus({ preventScroll: true });
+      } else {
+        advanceToLesson(4);
+      }
+    }
+
+    function toggleL2Square() {
+      if (l2FilledCells.size !== (l2_b / 2) ** 2) return;
+      rememberLevel2Step();
+      l2Merged = !l2Merged;
+      renderLevel2();
+      if (l2Merged) {
+        playSuccessSound();
+      } else {
+        playPopSound();
+      }
+    }
+
+    function updateL2Gap() {
+      if (l2FilledCells.size === (l2_b / 2) ** 2) {
+        playSuccessSound();
+      } else {
+        playPopSound();
+      }
+      renderLevel2();
+    }
+
+    function getL2IncompleteInput(side) {
+      const constant = l2ConstantInput.value.normalize('NFKC').trim();
+      if (!/^\d+$/.test(constant) || Number(constant) !== side ** 2) return l2ConstantInput;
+      const expression = l2ExpressionInput.value.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
+      return expression === `x+${side}` || expression === `${side}+x` ? null : l2ExpressionInput;
+    }
+
+    function renderLevel2() {
+      const side = l2_b / 2;
+      const required = side ** 2;
+      const filledCount = l2FilledCells.size;
+      const complete = filledCount === required;
+      const showSquareAnswer = l2Merged && !getL2IncompleteInput(side);
+      const diagram = document.getElementById('l2-diagram');
+
+      const mergeButton = document.getElementById('l2-confirm-square');
+      const gapButton = document.getElementById('l2-gap');
+      const fillButtons = [document.getElementById('l2-add-cell'), document.getElementById('l2-fill-all')];
+      const fillButtonHadFocus = [gapButton, ...fillButtons].includes(document.activeElement);
+      for (const button of fillButtons) button.disabled = complete;
+      gapButton.hidden = complete;
+      mergeButton.disabled = !complete;
+      mergeButton.textContent = l2Merged ? '查看積木' : '合成正方形';
+      mergeButton.setAttribute('aria-expanded', l2Merged);
+
+      const sideLength = `x + ${side}`;
+      const area = `(${sideLength})²`;
+      const face = document.getElementById('l2-square-face');
+      const topMeasure = document.getElementById('l2-square-top');
+      const leftMeasure = document.getElementById('l2-square-left');
+      face.textContent = showSquareAnswer ? area : '';
+      topMeasure.textContent = sideLength;
+      leftMeasure.firstElementChild.textContent = sideLength;
+      face.hidden = !l2Merged;
+      topMeasure.hidden = leftMeasure.hidden = !showSquareAnswer;
+      diagram.classList.toggle('is-merged', l2Merged);
+      document.getElementById('l2-square-confirmation').hidden = !l2Merged;
+      document.getElementById('l2-square-prompt').hidden = showSquareAnswer;
+      document.getElementById('l2-square-explanation').hidden = !showSquareAnswer;
+      document.getElementById('l2-square-side').textContent = sideLength;
+      document.getElementById('l2-square-area').textContent = area;
+      document.getElementById('l2-top-k-label').textContent = side;
+      document.getElementById('l2-left-k-label').textContent = side;
+      document.getElementById('l2-coefficient').textContent = l2_b;
+
+      document.getElementById('l2-addend').hidden = !complete;
+      document.getElementById('l2-equivalence').hidden = !complete;
+      l2Keypad.hidden = !complete;
+      if (complete && fillButtonHadFocus) l2ActiveInput.focus({ preventScroll: true });
+      document.getElementById('l2-next').hidden = !complete;
+      document.getElementById('l2-progress').textContent = complete
+        ? `已補滿 ${side} 排，每排 ${side} 格。`
+        : filledCount > 0 ? `已放 ${filledCount} 格。` : '想一想，這個缺口要補幾格？';
+
+      const grid = document.getElementById('l2-grid-corner');
+      grid.inert = l2Merged;
+      if (grid.childElementCount !== required) {
+        diagram.style.setProperty('--fill-side', side);
+        renderStrips(document.getElementById('l2-right-strips'), side);
+        renderStrips(document.getElementById('l2-bottom-strips'), side);
+        grid.style.gridTemplateColumns = `repeat(${side}, auto)`;
+        grid.replaceChildren();
+
+        for (let index = 0; index < required; index++) {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'unit-cell';
+          cell.textContent = '1';
+          cell.setAttribute('aria-label', `第 ${index + 1} 格`);
+          cell.addEventListener('click', () => toggleL2Cell(index));
+          grid.appendChild(cell);
+        }
+      }
+
+      [...grid.children].forEach((cell, index) => {
+        const filled = l2FilledCells.has(index);
+        cell.classList.toggle('is-filled', filled);
+        cell.setAttribute('aria-pressed', filled);
+      });
+
+      document.getElementById('l2-derivation-card').hidden = !showSquareAnswer;
+      if (showSquareAnswer) {
+        document.getElementById('l2-step1-text').textContent = `x² + ${l2_b}x`;
+        document.getElementById('l2-step2-text').textContent = `x² + ${l2_b}x + ${side}²`;
+        document.getElementById('l2-step3-text').textContent = `(x + ${side})² = x² + ${l2_b}x + ${required}`;
+      }
+    }
+
+    // 第四關：移項與維持等式平衡
+    let l3_b = 6;
+    let l3_step = 0;
+
+    function captureLevel3() {
+      const b = l3_b;
+      const step = l3_step;
+      const intro = document.getElementById('l3-intro').textContent;
+      const worksheet = document.getElementById('l3-worksheet-check');
+      const revealed = worksheet.classList.contains('is-revealed');
+      return () => {
+        l3_b = b;
+        l3_step = step;
+        document.getElementById('l3-intro').textContent = intro;
+        renderLevel3();
+        setWorksheetAnswers(worksheet, revealed);
+      };
+    }
+
+    function startBalanceLesson(fromCutting) {
+      l3_b = fromCutting ? 6 : l2_b;
+      l3_step = 0;
+      const added = (l3_b / 2) ** 2;
+      const complete = l2_b === l3_b && l2FilledCells.size === added;
+      const intro = document.getElementById('l3-intro');
+      if (fromCutting) {
+        intro.textContent = '回到開場的方程式。先把 x² + 6x 搬到左盤，移項後再把缺口補上。';
+      } else if (complete) {
+        intro.textContent = `第二關補了 ${added} 格。先把 x² + ${l3_b}x 搬到左盤，移項後再把缺口補上。`;
+      } else {
+        intro.textContent = '先用天平配方，再開平方求出 x。';
+      }
+      renderLevel3(fromCutting || complete);
+    }
+
+    function setL3Step(step) {
+      const button = document.getElementById(`l3-btn-${step}`);
+      if (step === l3_step || !button || button.disabled) return;
+      rememberLessonStep(captureLevel3());
+      l3_step = step;
+      if (step === 2) playThudSound();
+      else if (step === 3 || step === 6) playSuccessSound();
+      else playPopSound();
+      renderLevel3(true);
+    }
+
+    const balancePanWidth = 172;
+    const balanceWeightSize = 18;
+    const balanceWeightGap = 3;
+    const balanceWeightPitch = balanceWeightSize + balanceWeightGap;
+    const balanceGroupGap = 12;
+
+    function balanceWeightWidth(columns) {
+      return columns * balanceWeightPitch - balanceWeightGap;
+    }
+
+    function balanceWeights(value, center, columns, arrives = false) {
+      if (value === 0) {
+        return `<text class="balance-stack-label" x="${center}" y="-8" text-anchor="middle" font-size="28" font-weight="700" fill="var(--muted)">0</text>`;
+      }
+
+      const count = Math.abs(value);
+      const rows = Math.ceil(count / columns);
+      const left = -balanceWeightWidth(Math.min(count, columns)) / 2;
+      const label = value < 0 ? `−${count}` : `+${count}`;
+      const fill = value < 0 ? '#b33c42' : 'var(--tile-gold)';
+      const tiles = Array.from({ length: count }, (_, index) => {
+        const x = left + (index % columns) * balanceWeightPitch;
+        const y = (Math.floor(index / columns) - rows) * balanceWeightPitch + balanceWeightGap;
+        return `<rect x="${x}" y="${y}" width="${balanceWeightSize}" height="${balanceWeightSize}" rx="3" fill="${fill}"/>`;
+      }).join('');
+
+      return `<g transform="translate(${center}, 0)"><g${arrives ? ' class="balance-arrival"' : ''}>
+        ${tiles}
+        <text class="balance-stack-label" y="${-rows * balanceWeightPitch - 5}" text-anchor="middle" font-size="25" font-weight="700" fill="var(--ink)">${label}</text>
+      </g></g>`;
+    }
+
+    function squareRootMarkup(radicand) {
+      return `<math><msqrt><mn>${radicand}</mn></msqrt></math>`;
+    }
+
+    function formatL3Root(value) {
+      let factor = Math.floor(Math.sqrt(value));
+      while (value % (factor ** 2) !== 0) factor--;
+      const radicand = value / (factor ** 2);
+      if (radicand === 1) return String(factor);
+      return `${factor === 1 ? '' : factor}${squareRootMarkup(radicand)}`;
+    }
+
+    function renderLevel3(animate = false) {
+      const side = l3_b / 2;
+      const added = side ** 2;
+      const expression = `x² + ${l3_b}x`;
+      const expanded = `${expression} + ${added}`;
+      const shifted = `x + ${side}`;
+      const square = `(${shifted})²`;
+      const rightSum = `−4 + ${added}`;
+      const result = added - 4;
+      const resultLabel = result < 0 ? `−${Math.abs(result)}` : String(result);
+      const root = result > 0 ? formatL3Root(result) : '';
+      const rootAction = result < 0 ? '判斷有沒有實數解' : '開平方';
+      const balanceStep = l3_step;
+      const equationOnly = balanceStep >= 5;
+
+      for (const step of [1, 2, 3, 4, 5, 6]) {
+        const button = document.getElementById(`l3-btn-${step}`);
+        button.setAttribute('aria-pressed', step === l3_step);
+        button.disabled = (step >= 4 && step > l3_step + 1) || (step === 6 && result < 0);
+      }
+      updateLessonNext();
+      document.getElementById('l3-add-left').textContent = `左盤加 ${added}`;
+      document.getElementById('l3-add-right').textContent = `右盤也加 ${added}，左邊配成平方`;
+      document.getElementById('l3-root-action').textContent = rootAction;
+      document.getElementById('l3-subtract-side').textContent = `兩邊同減 ${side}`;
+
+      const equations = [
+        `${expression} + 4 = 0`,
+        `${expression} = −4`,
+        `${expanded} > −4`,
+        `${square} = ${rightSum}`,
+        `${square} = ${resultLabel}`,
+        result < 0 ? '無實數解' : `${shifted} = ${result === 0 ? '0' : `±${squareRootMarkup(result)}`}`,
+        result > 0 ? `x = −${side} ± ${root}` : `x = −${side}`
+      ];
+      const statuses = [
+        '天平保持平衡。左盤放原式，右盤是 0。',
+        '兩邊同減 4。右盤出現 4 塊 −1 積木。',
+        `把第二關補的 ${added} 格放進左盤缺口。天平暫時向左傾斜。`,
+        `右盤也加 ${added}，天平恢復平衡。左盤拼成邊長 ${shifted} 的正方形，所以左邊可寫成 ${square}。`,
+        `右盤的 +1 和 −1 兩兩抵銷，剩下 ${resultLabel}。`,
+        result < 0 ? `實數的平方大於或等於 0，所以 ${square} = ${resultLabel} 無實數解。`
+          : result === 0 ? '平方等於 0，括號裡只可能是 0。'
+          : `平方等於 ${result}，括號裡有一正一負兩種可能。`,
+        `等式兩邊同減 ${side}，得到原方程式的${result === 0 ? '解' : '兩個解'}。`
+      ];
+      document.getElementById('l3-problem-label').hidden = l3_step !== 0;
+      const expandedEquation = document.getElementById('l3-expanded-equation');
+      expandedEquation.hidden = l3_step !== 3 && !equationOnly;
+      expandedEquation.innerHTML = equationOnly ? equations[l3_step - 1] : `${expanded} = ${rightSum}`;
+      const equation = equations[l3_step];
+      document.getElementById('l3-equation-display').innerHTML = equationOnly ? `<span class="balance-result">${equation}</span>` : equation;
+      const equationStatus = document.getElementById('l3-equation-status');
+      equationStatus.hidden = !equationOnly;
+      equationStatus.textContent = equationOnly ? statuses[l3_step] : '';
+      const balanceLesson = document.querySelector('.balance-lesson');
+      balanceLesson.classList.toggle('is-equation-only', equationOnly);
+      balanceLesson.querySelector('.board--balance').setAttribute('aria-hidden', equationOnly);
+      if (balanceStep === 5 && l3_b !== 6) {
+        renderWorksheetStep(3, 'roots', {
+          title: `第四關第 5 步　${rootAction}`,
+          lines: result < 0 ? '<p>想一想，這個方程式有實數解嗎？</p>' : '<p>想一想，括號裡的式子可能等於什麼？</p>'
+        });
+      } else {
+        renderWorksheetStep(3, l3_b === 6 ? balanceWorksheetSteps[l3_step] : '');
+      }
+      if (equationOnly) return;
+
+      document.getElementById('l3-status').textContent = statuses[l3_step];
+      document.getElementById('balance-beam').classList.toggle('is-tilted', balanceStep === 2);
+      const squareSize = 70;
+      const stripPitch = 8;
+      const stripSize = stripPitch - 2;
+      const stripStart = squareSize + 2;
+      const cornerSize = side * stripPitch;
+      const diagramWidth = stripStart + cornerSize;
+      const constantWidth = balanceWeightWidth(2);
+      const occupiedWidth = diagramWidth + (balanceStep === 0 ? balanceGroupGap + constantWidth : 0);
+      const diagramLeft = (balancePanWidth - occupiedWidth) / 2;
+      const constantCenter = diagramLeft + diagramWidth + balanceGroupGap + constantWidth / 2;
+      const top = -diagramWidth;
+      const strips = Array.from({ length: side }, (_, index) => {
+        const offset = index * stripPitch;
+        return `<rect x="${stripStart + offset}" y="${top}" width="${stripSize}" height="${squareSize}" rx="1" fill="var(--tile-green)"/>
+          <rect x="0" y="${top + stripStart + offset}" width="${squareSize}" height="${stripSize}" rx="1" fill="var(--tile-green)"/>`;
+      }).join('');
+      const cornerDimensions = `x="${stripStart}" y="${-cornerSize}" width="${cornerSize}" height="${cornerSize}" rx="2"`;
+      const corner = balanceStep >= 2
+        ? `<rect${animate && balanceStep === 2 ? ' class="balance-arrival"' : ''} ${cornerDimensions} fill="var(--tile-gold)"/>`
+        : `<rect ${cornerDimensions} fill="none" stroke="#859bb5" stroke-dasharray="3 2"/>`;
+      document.getElementById('left-pan-content').innerHTML = `
+        <g transform="translate(${diagramLeft}, 0)">
+          <g${animate && balanceStep === 0 ? ' class="balance-arrival"' : ''}>
+            <rect x="0" y="${top}" width="${squareSize}" height="${squareSize}" rx="4" fill="var(--tile-blue)"/>
+            <text x="${squareSize / 2}" y="${top + squareSize / 2}" text-anchor="middle" dominant-baseline="central" font-size="27" font-weight="700" fill="white">x²</text>
+            ${strips}
+            ${corner}
+          </g>
+        </g>
+        ${balanceStep === 0 ? balanceWeights(4, constantCenter, 2) : ''}
+      `;
+
+      const panCenter = balancePanWidth / 2;
+      let rightWeights;
+      if (balanceStep === 0) rightWeights = balanceWeights(0, panCenter, 1);
+      else if (balanceStep === 4) rightWeights = balanceWeights(result, panCenter, result < 0 ? 2 : side);
+      else if (balanceStep === 3) {
+        const addedWidth = balanceWeightWidth(side);
+        const groupsLeft = (balancePanWidth - constantWidth - balanceGroupGap - addedWidth) / 2;
+        const negativeCenter = groupsLeft + constantWidth / 2;
+        const addedCenter = groupsLeft + constantWidth + balanceGroupGap + addedWidth / 2;
+        rightWeights = balanceWeights(-4, negativeCenter, 2) + balanceWeights(added, addedCenter, side, animate);
+      } else rightWeights = balanceWeights(-4, panCenter, 2);
+      document.getElementById('right-pan-content').innerHTML = rightWeights;
+    }
+
+    // 第三關：將最後一條對半切
+    let l4_state = 0;
+    const l4Whole = { right: 0, bottom: 0 };
+    const l4Halves = new Set();
+    const l4Slots = {
+      right: document.getElementById('l4-place-right'),
+      bottom: document.getElementById('l4-place-bottom')
+    };
+    const l4Pool = document.getElementById('l4-pool-content');
+    const l4CutStage = document.getElementById('l4-cut-stage');
+    const l4Worksheet = document.getElementById('l4-worksheet-check');
+    const l4TileType = 'application/x-math-length-tile';
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function rememberLevel4Step() {
+      const state = l4_state;
+      const whole = { ...l4Whole };
+      const halves = [...l4Halves];
+      const phase = l4CutStage.hidden ? '' : l4CutStage.classList.contains('is-cutting') ? 'cutting' : 'complete';
+      const revealed = l4Worksheet.classList.contains('is-revealed');
+      rememberLessonStep(() => {
+        l4_state = state;
+        Object.assign(l4Whole, whole);
+        l4Halves.clear();
+        for (const side of halves) l4Halves.add(side);
+        renderLevel4();
+        setWorksheetAnswers(l4Worksheet, revealed);
+        showL4CutStage(phase);
+        if (phase) l4CutStage.scrollIntoView({ block: 'center' });
+      });
+    }
+
+    l4CutStage.addEventListener('animationend', event => {
+      if (event.animationName === 'cut-separate') finishL4Cut();
+    });
+    reduceMotion.addEventListener('change', event => {
+      if (event.matches) finishL4Cut();
+    });
+
+    l4Pool.addEventListener('dragstart', event => {
+      if (!event.target.draggable) return;
+      event.dataTransfer.setData(l4TileType, event.target.textContent);
+      event.dataTransfer.effectAllowed = 'move';
+    });
+
+    l4Pool.addEventListener('dragend', () => {
+      for (const slot of Object.values(l4Slots)) slot.classList.remove('is-drag-over');
+    });
+
+    for (const [side, slot] of Object.entries(l4Slots)) {
+      slot.addEventListener('dragover', event => {
+        if (!event.dataTransfer.types.includes(l4TileType)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+        slot.classList.add('is-drag-over');
+      });
+      slot.addEventListener('dragleave', () => slot.classList.remove('is-drag-over'));
+      slot.addEventListener('drop', event => {
+        event.preventDefault();
+        slot.classList.remove('is-drag-over');
+        const expected = l4_state === 2 ? '½x' : 'x';
+        if (event.dataTransfer.getData(l4TileType) === expected) placeL4Strip(side);
+      });
+    }
+
+    function resetL4() {
+      if (l4_state || l4Whole.right || l4Whole.bottom) rememberLevel4Step();
+      showL4CutStage('');
+      l4_state = 0;
+      l4Whole.right = 0;
+      l4Whole.bottom = 0;
+      l4Halves.clear();
+      playPopSound();
+      renderLevel4();
+    }
+
+    function runL4Step1() {
+      if (l4_state !== 0) return;
+      rememberLevel4Step();
+      l4Whole.right = 2;
+      l4Whole.bottom = 2;
+      l4_state = 1;
+      playPopSound();
+      renderLevel4();
+    }
+
+    function placeL4Strip(side) {
+      if (l4_state === 0 && l4Whole[side] < 2) {
+        rememberLevel4Step();
+        l4Whole[side]++;
+        if (l4Whole.right === 2 && l4Whole.bottom === 2) l4_state = 1;
+      } else if (l4_state === 2 && !l4Halves.has(side)) {
+        rememberLevel4Step();
+        l4Halves.add(side);
+      } else {
+        return;
+      }
+      playPopSound();
+      renderLevel4();
+    }
+
+    function advanceLevel4() {
+      if (!l4CutStage.hidden) {
+        continueL4Cut(false);
+        return;
+      }
+      switch (l4_state) {
+        case 0:
+          runL4Step1();
+          document.querySelector('.board--laser .diagram').scrollIntoView({ block: 'nearest' });
+          break;
+        case 1:
+          runL4Step2(false);
+          break;
+        case 2:
+          if (!l4Halves.has('right')) placeL4Strip('right');
+          else if (!l4Halves.has('bottom')) placeL4Strip('bottom');
+          else runL4Step3();
+          break;
+        case 3:
+          advanceToLesson(3);
+          break;
+      }
+    }
+
+    function runL4Step2(focusStage = true) {
+      if (l4_state !== 1 || !l4CutStage.hidden) return;
+      rememberLevel4Step();
+      showL4CutStage('cutting');
+      const duration = getComputedStyle(l4CutStage.querySelector('.cut-beam')).animationDuration;
+      playLaserSound(Number.parseFloat(duration) || 0.24);
+      l4CutStage.scrollIntoView({ block: 'center' });
+      if (focusStage) {
+        const target = l4CutStage.classList.contains('is-cutting') ? l4CutStage : document.getElementById('l4-cut-next');
+        target.focus({ preventScroll: true });
+      }
+    }
+
+    function showL4CutStage(phase) {
+      const cutting = phase === 'cutting' && !reduceMotion.matches;
+      if (!cutting) stopLaserSound();
+      l4CutStage.classList.toggle('is-cutting', cutting);
+      l4CutStage.hidden = !phase;
+      updateLessonNext();
+      if (!phase) return;
+      document.getElementById('l4-btn-2').disabled = true;
+      document.getElementById('l4-prediction').hidden = true;
+      document.getElementById('l4-status').textContent = cutting ? '正在對半切…' : '切成兩個半條。接著把它們放回兩側。';
+    }
+
+    function finishL4Cut() {
+      if (!l4CutStage.classList.contains('is-cutting')) return;
+      showL4CutStage('complete');
+      if (document.activeElement === l4CutStage) document.getElementById('l4-cut-next').focus({ preventScroll: true });
+    }
+
+    function continueL4Cut(focusPlacement = true) {
+      if (l4CutStage.hidden || l4CutStage.classList.contains('is-cutting')) return;
+      rememberLevel4Step();
+      showL4CutStage('');
+      l4_state = 2;
+      playPopSound();
+      renderLevel4();
+      if (focusPlacement) l4Slots.right.focus();
+    }
+
+    function runL4Step3() {
+      if (l4_state !== 2) return;
+      rememberLevel4Step();
+      l4Halves.add('right').add('bottom');
+      l4_state = 3;
+      playSuccessSound();
+      renderLevel4();
+    }
+
+    function renderLevel4() {
+      const buttons = [1, 2, 3].map(step => document.getElementById(`l4-btn-${step}`));
+      const active = document.activeElement;
+      buttons.forEach((button, index) => {
+        button.disabled = index !== l4_state;
+        button.classList.toggle('primary', !button.disabled);
+      });
+
+      const cut = l4_state >= 2;
+      const filled = l4_state === 3;
+      const wholeRemaining = cut ? 0 : 5 - l4Whole.right - l4Whole.bottom;
+      const halvesRemaining = cut ? 2 - l4Halves.size : 0;
+      renderWorksheetStep(4, filled ? 'oddSquare' : cut && halvesRemaining === 0 ? 'halve' : '');
+
+      for (const [side, name] of [['right', '右側'], ['bottom', '下側']]) {
+        renderStrips(document.getElementById(`l4-${side}-area`), l4Whole[side], l4Halves.has(side));
+        const slot = l4Slots[side];
+        slot.hidden = cut ? filled || l4Halves.has(side) : l4Whole[side] === 2;
+        slot.classList.remove('is-drag-over');
+        slot.setAttribute('aria-label', `在${name}放${cut ? '半條' : '一條'}`);
+      }
+      renderStrips(l4Pool, wholeRemaining);
+      for (let i = 0; i < halvesRemaining; i++) l4Pool.appendChild(createLengthTile(true));
+      for (const tile of l4Pool.children) tile.draggable = l4_state === 0 || l4_state === 2;
+
+      const corner = document.getElementById('l4-corner-area');
+      const cornerLabel = document.getElementById('l4-corner-label');
+      const fillGap = document.getElementById('l4-fill-gap');
+      corner.hidden = l4_state === 0;
+      corner.classList.toggle('is-filled', filled);
+      fillGap.hidden = l4_state !== 2 || halvesRemaining > 0;
+      cornerLabel.hidden = !fillGap.hidden;
+      cornerLabel.textContent = filled ? '25/4' : '缺口';
+
+      const statuses = [
+        `剩 ${wholeRemaining} 條。右側 ${l4Whole.right}／2，下側 ${l4Whole.bottom}／2。`,
+        '剩 1 條。想好怎麼均分，再按第 2 步看看。',
+        halvesRemaining > 0 ? '右側和下側各放一個 ½x。可以點「＋」或拖曳積木。' : '兩側各有 2½ 個單位，點「補缺口」拼成正方形。',
+        '已補上面積 25/4 的缺口，拼成正方形。'
+      ];
+      document.getElementById('l4-prediction').hidden = l4_state !== 1;
+      document.getElementById('l4-status').textContent = statuses[l4_state];
+      document.getElementById('l4-result-card').hidden = !filled;
+
+      const nextStep = buttons[l4_state] ?? lessonNext;
+      if (buttons.includes(active)) {
+        nextStep.focus({ preventScroll: true });
+      } else if (active.hidden && [...Object.values(l4Slots), fillGap].includes(active)) {
+        const next = Object.values(l4Slots).find(slot => !slot.hidden) ?? (fillGap.hidden ? nextStep : fillGap);
+        next.focus();
+      }
+    }
+
+    renderLevel1();
+    renderLevel2();
+    renderLevel3();
+    renderLevel4();
+
+    const diagramFrames = document.querySelectorAll('.diagram-frame');
+    if ('ResizeObserver' in window) {
+      const diagramObserver = new ResizeObserver(entries => {
+        for (const { target } of entries) sizeDiagram(target);
+      });
+      diagramFrames.forEach(frame => diagramObserver.observe(frame));
+    } else {
+      window.addEventListener('resize', () => diagramFrames.forEach(sizeDiagram));
+    }
+  </script>
+</body>
+</html>
