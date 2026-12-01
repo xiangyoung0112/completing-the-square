@@ -73,7 +73,7 @@
 
     .level-nav {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -403,6 +403,10 @@
 
     .fraction span:first-child { padding: 0 .18em .08em; border-bottom: 1px solid currentColor; }
     .fraction span:last-child { padding-top: .08em; }
+    .half-label { display: inline-flex; align-items: center; gap: .08em; white-space: nowrap; }
+    .half-label .fraction { line-height: .9; }
+    .half-label .fraction span { padding: 0 .08em; }
+    .tile-guide-card--half :is(.tile-guide-shape, .tile-guide-edge--side) { font-size: .6rem; }
     .formula-slot {
       width: 2.25em;
       min-height: 44px;
@@ -585,8 +589,9 @@
 
     .fill-merged-measure--top { grid-area: 1 / 2 / 2 / 4; }
     .fill-merged-measure--side { grid-area: 2 / 1 / 4 / 2; }
-    .fill-merged-measure--side span { writing-mode: vertical-rl; }
-    .diagram--fill.is-merged .measure:not(.fill-merged-measure) { visibility: hidden; }
+    .diagram--fill .fill-merged-measure--side > span { writing-mode: vertical-rl; }
+    .diagram.is-merged .measure:not(.fill-merged-measure) { visibility: hidden; }
+    .board--laser .fill-merged-measure--side > span { transform: rotate(90deg); }
 
     .measure {
       display: grid;
@@ -692,6 +697,50 @@
     .worksheet-check-lines mtext [data-answer] { line-height: 1; }
     .worksheet-check:not(.is-revealed) .worksheet-result > span { visibility: hidden; }
     .worksheet-check.is-revealed :is([data-answer], .worksheet-result) { color: #135940; background: #d5efdf; font-weight: 700; }
+    .practice-choices { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+    .practice-choice-group { display: grid; gap: 6px; }
+    .practice-choice-group h3 { color: var(--muted); }
+    .practice-choice-group .choice { display: flex; flex-wrap: wrap; gap: 8px; }
+    .practice-problem { display: grid; gap: 12px; }
+    .practice-question { display: grid; gap: 4px; scroll-margin-block-start: 4rem; }
+    .practice-question-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .practice-question h3 { font-size: clamp(1.12rem, 2vw, 1.4rem); }
+    .practice-question p { color: var(--muted); }
+    .practice-equation {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: .15em .35em;
+      font-size: clamp(1.3rem, 4vw, 3rem);
+      line-height: 1.3;
+    }
+    .practice-blank { display: inline-block; width: 1.5em; height: .9em; border-bottom: 2px solid currentColor; vertical-align: baseline; }
+    .practice-solution { padding: clamp(12px, 2.4vw, 28px); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-block: 4rem .6rem; }
+    .practice-step-count { color: var(--muted); font-size: .875rem; }
+    .practice-proof { display: grid; align-items: start; gap: 12px; margin-top: .45rem; }
+    .practice-proof h4 { margin: 0 0 .3rem; font-size: 1rem; }
+    .practice-match { display: grid; align-items: start; gap: 12px 20px; min-width: 0; padding: .55rem .6rem; border-radius: 8px; background: var(--board); }
+    .practice-match-formula { min-width: 0; }
+    .practice-match table { border-spacing: .24em .1em; font-size: clamp(1rem, 2.65vw, 2.3rem); line-height: 1.3; }
+    .practice-match td { padding: 0; white-space: nowrap; }
+    .practice-match-arrows td { color: #4b6178; font-size: .74em; line-height: 1; text-align: center; }
+    .practice-note { justify-self: start; max-width: 100%; padding: .5rem .75rem; border: 1px solid #e1bf78; border-radius: 8px; background: #fff8e7; }
+    .practice-proof .practice-equation { justify-content: flex-start; font-size: clamp(1.1rem, 2.7vw, 2.3rem); }
+    .practice-note .practice-equation { font-size: clamp(1.05rem, 1.6vw, 1.4rem); }
+    .practice-proof .practice-fill { font-size: clamp(1rem, 1.8vw, 1.3rem); }
+    .practice-answer { color: #135940; }
+    .practice-factor { display: inline-block; color: #135940; }
+    .practice-factor-reveal { animation: practice-factor-in 340ms ease-out both; }
+    @keyframes practice-factor-in {
+      from { opacity: .25; transform: translateY(.25em); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #open-practice { justify-self: start; }
+
+    @media (min-width: 920px) {
+      .practice-match:has(.practice-note:not([hidden])) { grid-template-columns: minmax(0, 1fr) max-content; }
+    }
 
     .steps {
       display: grid;
@@ -700,6 +749,9 @@
     }
 
     .steps button { display: flex; align-items: center; gap: .5rem; text-align: start; }
+    @media (min-width: 541px) and (max-width: 759px) {
+      #level-4 > .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     #level-3 { gap: min(var(--gap), 16px); }
     #level-3 > .lesson-heading { padding-bottom: min(var(--gap), 16px); }
     .balance-lesson {
@@ -749,52 +801,72 @@
 
     .board--laser { position: relative; }
     .board--laser .diagram {
-      --unit: min(3.75rem, 6vh,
-        calc((var(--diagram-width) - 52px - 3 * var(--tile-gap)) / 6),
-        calc((var(--diagram-width) - 8px - 3 * var(--tile-gap)) / 7));
+      --ruler-size: 2.4rem;
+      --unit: min(3.75rem, 6vh, calc((var(--diagram-width) - var(--ruler-size) - 8px) / 6.5));
       --square: calc(4 * var(--unit));
-      --placement-size: max(44px, var(--unit));
-      /* Reserve room for the buttons outside the tracks measured by the corner. */
-      --diagram-size: calc(6 * var(--unit) + 3 * var(--tile-gap) + var(--placement-size));
-      width: var(--diagram-size);
-      min-height: var(--diagram-size);
-      grid-template-columns: var(--square) max-content;
-      grid-template-rows: var(--square) max-content;
-      place-content: start;
+      --half-unit: calc(var(--unit) / 2);
+      --full-extension: calc(2 * var(--unit) + var(--half-unit));
+      --extension: calc(2 * var(--unit));
+      --placement-size: var(--unit);
+      grid-template-columns: var(--ruler-size) var(--square) var(--full-extension);
+      grid-template-rows: var(--ruler-size) var(--square) var(--full-extension);
+      gap: 0;
     }
 
-    .board--laser .diagram > .strips-right,
-    .board--laser .diagram > .strips-bottom { position: relative; }
-    .board--laser .diagram .half-tile {
-      font-family: "Times New Roman", serif;
-      font-size: clamp(.7rem, calc(.48 * var(--unit)), 1.1rem);
+    .board--laser .diagram.is-cut {
+      --extension: var(--full-extension);
+      --placement-size: var(--half-unit);
     }
-    .board--laser .corner { color: #70470b; }
+
+    .board--laser .diagram > .square-tile { grid-area: 2 / 2; }
+    .board--laser .diagram > .strips-right { grid-area: 2 / 3; position: relative; }
+    .board--laser .diagram > .strips-bottom { grid-area: 3 / 2; position: relative; }
+    .board--laser .diagram > .corner {
+      grid-area: 3 / 3;
+      width: var(--extension);
+      height: var(--extension);
+      color: #70470b;
+    }
+    .board--laser .measure-top-k { width: var(--extension); }
+    .board--laser .measure-side-k { height: var(--extension); font-size: .875rem; }
+    .board--laser .measure { border-radius: 0; white-space: nowrap; }
+    .l4-measure-value { display: inline-flex; align-items: center; gap: .2em; }
+    .board--laser .diagram :is(.square-tile, .length-tile, .corner, .placement-slot) { border-radius: 0; }
+    .l4-placed { gap: 0; }
+    .l4-placed.strips-right .length-tile { box-shadow: inset -1px 0 #ffffff85; }
+    .l4-placed.strips-bottom .length-tile { box-shadow: inset 0 -1px #ffffff85; }
+    .l4-placed.strips-right .half-tile { font-size: min(1rem, calc(.35 * var(--unit))); }
+    .l4-placed.strips-bottom .half-tile { font-size: min(1rem, calc(.26 * var(--unit))); }
     .board--laser .corner.is-filled { background: var(--tile-gold); border-style: solid; border-color: var(--tile-gold); color: #4d3200; }
     .l4-placed:empty { display: none; }
 
     .placement-slot {
       display: grid;
       place-items: center;
+      min-height: 0;
       padding: 0;
       border: 1px dashed var(--accent);
-      border-radius: 5px;
       background: var(--paper);
       color: var(--accent);
     }
 
-    .placement-slot--right, .placement-slot--bottom { position: absolute; --slot-gap: var(--tile-gap); }
-    .l4-placed:empty + .placement-slot { --slot-gap: 0px; }
-    .placement-slot--right { top: 0; left: calc(100% + var(--slot-gap)); width: var(--placement-size); height: var(--square); }
-    .placement-slot--bottom { top: calc(100% + var(--slot-gap)); left: 0; width: var(--square); height: var(--placement-size); }
+    .placement-slot--right, .placement-slot--bottom {
+      position: absolute;
+      font-size: min(1.1rem, calc(.7 * var(--placement-size)));
+      line-height: 1;
+    }
+    .placement-slot--right { top: 0; left: 100%; width: var(--placement-size); height: var(--square); }
+    .placement-slot--bottom { top: 100%; left: 0; width: var(--square); height: var(--placement-size); }
     .placement-slot--gap { width: 100%; height: 100%; border: 0; padding: 4px; background: transparent; color: inherit; }
     .placement-slot:enabled:hover, .placement-slot.is-drag-over {
       translate: none;
       border-color: var(--accent);
       background: var(--accent-soft);
     }
+    .placement-slot:enabled:active { translate: none; }
 
     .cut-pool {
+      --pool-unit: 1.5rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -807,8 +879,8 @@
       background: var(--paper);
     }
 
-    .cut-pool .length-tile { width: 26px; height: 42px; }
-    .cut-pool .half-tile { font-size: .875rem; }
+    .cut-pool .length-tile { width: var(--pool-unit); height: calc(4 * var(--pool-unit)); }
+    .cut-pool .half-tile { width: calc(var(--pool-unit) / 2); font-size: .55rem; }
     .cut-pool .length-tile[draggable="true"] { cursor: grab; }
 
     .cut-stage {
@@ -829,14 +901,14 @@
     .cut-stage .math { font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 700; }
     .cut-followup { display: grid; justify-items: center; gap: 6px; }
     .cut-stage.is-cutting .cut-followup { visibility: hidden; }
-    .cut-visual { position: relative; display: flex; color: #fff; }
+    .cut-visual { --cut-strip-width: min(clamp(32px, 11vw, 56px), 7vh); position: relative; display: flex; color: #fff; }
 
     .cut-half {
       position: relative;
       display: grid;
       place-items: center;
-      width: clamp(36px, 12vw, 56px);
-      height: clamp(112px, 35vw, 152px);
+      width: calc(var(--cut-strip-width) / 2);
+      height: calc(4 * var(--cut-strip-width));
       border-radius: 9px 0 0 9px;
       background: var(--tile-rose);
       transform: translateX(var(--cut-offset));
@@ -844,6 +916,7 @@
 
     .cut-half--left { --cut-offset: -12px; }
     .cut-half--right { --cut-offset: 12px; border-radius: 0 9px 9px 0; }
+    .cut-visual .cut-half { font-size: min(1rem, calc(.28 * var(--cut-strip-width))); }
     .cut-half::after {
       content: "";
       position: absolute;
@@ -896,6 +969,7 @@
     @keyframes enter { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0; } }
 
     @media (min-width: 760px) {
+      #level-4 > .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .layout-l1 { grid-template-columns: minmax(250px, 1fr) minmax(0, 2fr); }
       .fill-board { grid-template-columns: minmax(0, 63vh) minmax(0, 17rem); justify-content: center; }
       .fill-actions { display: grid; align-content: center; }
@@ -926,7 +1000,6 @@
 
     @media (max-width: 650px) {
       .level-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      #tab-btn-0 { grid-column: 1 / -1; }
     }
 
     @media (max-width: 540px) {
@@ -976,6 +1049,7 @@
       <button type="button" class="tab-btn" role="tab" id="tab-btn-2" aria-controls="level-2" aria-selected="false" tabindex="-1" onclick="switchTab(2)"><span class="tab-number">02</span>填滿缺口</button>
       <button type="button" class="tab-btn" role="tab" id="tab-btn-4" aria-controls="level-4" aria-selected="false" tabindex="-1" onclick="switchTab(4)"><span class="tab-number">03</span>奇數項切割</button>
       <button type="button" class="tab-btn" role="tab" id="tab-btn-3" aria-controls="level-3" aria-selected="false" tabindex="-1" onclick="switchTab(3)"><span class="tab-number">04</span>天平解題</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-5" aria-controls="level-5" aria-selected="false" tabindex="-1" onclick="switchTab(5)">隨堂練習</button>
     </div>
   </nav>
 
@@ -1047,13 +1121,13 @@
           <div class="tile-guide-art" aria-hidden="true">
             <div class="tile-guide-diagram math">
               <span class="tile-guide-edge tile-guide-edge--top">x</span>
-              <span class="tile-guide-edge tile-guide-edge--side">½</span>
-              <span class="tile-guide-shape">½x</span>
+              <span class="tile-guide-edge tile-guide-edge--side"><span class="half-label"><span class="fraction"><span>1</span><span>2</span></span></span></span>
+              <span class="tile-guide-shape"><span class="half-label"><span class="fraction"><span>1</span><span>2</span></span>x</span></span>
             </div>
           </div>
           <dl class="tile-guide-values">
-            <div><dt>邊長</dt><dd>長 <var class="math">x</var>、寬 ½</dd></div>
-            <div><dt>面積</dt><dd class="math">x · ½ = ½x</dd></div>
+            <div><dt>邊長</dt><dd>長 <var class="math">x</var>、寬 <span class="fraction math" role="math" aria-label="二分之一"><span>1</span><span>2</span></span></dd></div>
+            <div><dt>面積</dt><dd class="math">x · <span class="fraction" role="math" aria-label="二分之一"><span>1</span><span>2</span></span> = <span class="fraction" role="math" aria-label="二分之一"><span>1</span><span>2</span></span>x</dd></div>
           </dl>
           <p class="tile-guide-use">第三關由綠色長條切出。</p>
         </li>
@@ -1209,11 +1283,11 @@
           <div class="fill-actions">
             <button type="button" class="tile-action" id="l2-add-cell" onclick="addL2BlockAuto()"><span class="unit-key" aria-hidden="true">1</span>加一格</button>
             <button type="button" class="primary" id="l2-fill-all" onclick="autoFillL2()">填滿缺口</button>
-            <button type="button" class="primary fill-merge-button" id="l2-confirm-square" onclick="toggleL2Square()" aria-controls="l2-square-face l2-square-confirmation" aria-expanded="false" disabled>合成正方形</button>
+            <button type="button" class="primary fill-merge-button" id="l2-confirm-square" onclick="toggleL2Square()" aria-controls="l2-square-face" aria-expanded="false" disabled>合成正方形</button>
           </div>
           <section class="worksheet-check" id="l2-worksheet-check" aria-labelledby="l2-worksheet-title">
             <div class="worksheet-check-heading">
-              <h3 id="l2-worksheet-title">學習單答案</h3>
+              <h3 id="l2-worksheet-title">學習單｜第二關　填滿缺口</h3>
               <button type="button" class="primary" aria-controls="l2-worksheet-lines" aria-expanded="false">公布本步答案</button>
             </div>
             <div class="worksheet-check-lines" id="l2-worksheet-lines" aria-live="polite">
@@ -1257,7 +1331,9 @@
       <div class="steps" role="group" aria-label="奇數項配方步驟">
         <button type="button" id="l4-btn-1" class="primary" onclick="runL4Step1()"><span class="step-number" aria-hidden="true">1</span>兩側各放 2 條</button>
         <button type="button" id="l4-btn-2" onclick="runL4Step2()" aria-controls="l4-cut-stage" disabled><span class="step-number" aria-hidden="true">2</span>切開最後一條</button>
-        <button type="button" id="l4-btn-3" onclick="runL4Step3()" disabled><span class="step-number" aria-hidden="true">3</span>補上正方形缺口</button>
+        <button type="button" id="l4-btn-3" onclick="simplifyL4Side()" disabled><span class="step-number" aria-hidden="true">3</span>化簡缺口邊長</button>
+        <button type="button" id="l4-btn-4" onclick="fillL4Corner()" disabled><span class="step-number" aria-hidden="true">4</span>補上正方形缺口</button>
+        <button type="button" id="l4-merge" class="primary" onclick="toggleL4Square()" aria-controls="l4-square-face l4-result-card" aria-expanded="false" disabled><span class="step-number" aria-hidden="true">5</span><span>合成正方形</span></button>
       </div>
       <section class="worksheet-check" id="l4-worksheet-check" aria-labelledby="l4-worksheet-title" hidden>
         <div class="worksheet-check-heading">
@@ -1270,7 +1346,11 @@
       <div class="board board--stacked board--laser">
         <div class="formula math">x² + 5x</div>
         <div class="diagram-frame">
-          <div class="diagram">
+          <div class="diagram" id="l4-diagram">
+            <span class="measure measure-top measure-top-x math" aria-hidden="true">x</span>
+            <span class="measure measure-side measure-side-x math" aria-hidden="true">x</span>
+            <span class="measure measure-top measure-top-k math" aria-hidden="true" hidden></span>
+            <span class="measure measure-side measure-side-k math" aria-hidden="true" hidden></span>
             <div class="square-tile math" aria-hidden="true">x²</div>
             <div class="strips-right">
               <div class="strips-right l4-placed" id="l4-right-area" aria-hidden="true"></div>
@@ -1282,25 +1362,28 @@
             </div>
             <div class="corner math" id="l4-corner-area" hidden>
               <span id="l4-corner-label">缺口</span>
-              <button type="button" class="placement-slot placement-slot--gap" id="l4-fill-gap" onclick="runL4Step3()" hidden>補缺口</button>
+              <button type="button" class="placement-slot placement-slot--gap" id="l4-fill-gap" onclick="advanceLevel4()" hidden>化簡邊長</button>
             </div>
+            <div class="fill-square-face math" id="l4-square-face" aria-hidden="true" hidden><span>(x + <span class="fraction"><span>5</span><span>2</span></span>)²</span></div>
+            <div class="measure measure-top math fill-merged-measure fill-merged-measure--top" id="l4-square-top" aria-hidden="true" hidden><span>x + <span class="fraction"><span>5</span><span>2</span></span></span></div>
+            <div class="measure measure-side math fill-merged-measure fill-merged-measure--side" id="l4-square-left" aria-hidden="true" hidden><span>x + <span class="fraction"><span>5</span><span>2</span></span></span></div>
           </div>
         </div>
         <div id="l4-pool-strip" class="cut-pool">
-          <span>待分配區</span>
+          <span id="l4-pool-label">待分配區</span>
           <div id="l4-pool-content" class="pool-tiles" aria-hidden="true"></div>
           <span role="status" id="l4-status">剩 5 條</span>
         </div>
         <div class="cut-stage" id="l4-cut-stage" role="group" aria-labelledby="l4-cut-heading" tabindex="-1" hidden>
           <h3 id="l4-cut-heading">沿中線切開長條</h3>
           <div class="cut-visual math" aria-hidden="true">
-            <span class="cut-half cut-half--left">½x</span>
-            <span class="cut-half cut-half--right">½x</span>
+            <span class="cut-half cut-half--left"><span class="half-label"><span class="fraction"><span>1</span><span>2</span></span>x</span></span>
+            <span class="cut-half cut-half--right"><span class="half-label"><span class="fraction"><span>1</span><span>2</span></span>x</span></span>
             <span class="cut-original">x</span>
             <span class="cut-beam"></span>
           </div>
           <div class="cut-followup">
-            <p class="math" id="l4-cut-summary">x = ½x + ½x</p>
+            <p class="math" id="l4-cut-summary">x = <span class="fraction" role="math" aria-label="二分之一"><span>1</span><span>2</span></span>x + <span class="fraction" role="math" aria-label="二分之一"><span>1</span><span>2</span></span>x</p>
             <p id="l4-cut-question">兩個半條要放在哪裡，兩側才會一樣長？</p>
             <button type="button" class="primary" id="l4-cut-next" aria-describedby="l4-cut-summary l4-cut-question" onclick="continueL4Cut()">回到積木</button>
           </div>
@@ -1308,6 +1391,7 @@
       </div>
 
       <div id="l4-result-card" class="formula math" role="status" hidden>
+        <span class="formula-part">正方形的邊長是 x + <span class="fraction" role="math" aria-label="二分之五"><span>5</span><span>2</span></span>，面積為</span>
         <span class="formula-part">x² + 5x + <span class="fraction" role="math" aria-label="四分之二十五"><span>25</span><span>4</span></span></span>
         <span class="formula-part">= (x + <span class="fraction" role="math" aria-label="二分之五"><span>5</span><span>2</span></span>)²</span>
       </div>
@@ -1367,6 +1451,61 @@
           <p class="status" id="l3-status" role="status">天平兩端平衡。</p>
         </div>
       </div>
+
+      <button type="button" id="open-practice" onclick="openLesson(5)">進入隨堂練習</button>
+    </section>
+
+    <section id="level-5" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-5" hidden>
+      <header class="lesson-heading">
+        <div>
+          <h2 tabindex="-1">學習單隨堂練習</h2>
+          <p>學習單第 4 頁・課本第 165 頁隨堂練習</p>
+        </div>
+      </header>
+      <div class="practice-choices" role="group" aria-label="選擇練習題">
+        <div class="practice-choice-group">
+          <h3>上半部</h3>
+          <div class="choice" id="practice-upper-choices"></div>
+        </div>
+        <div class="practice-choice-group">
+          <h3>下半部</h3>
+          <div class="choice" id="practice-lower-choices"></div>
+        </div>
+      </div>
+      <section class="practice-problem" aria-labelledby="practice-title">
+        <div class="practice-question" id="practice-question" aria-live="polite">
+          <div class="practice-question-heading">
+            <h3 id="practice-title"></h3>
+            <button type="button" id="practice-reset" onclick="setPracticeProgress(practiceIndex, 0)" hidden>重新講解</button>
+          </div>
+          <p id="practice-instruction"></p>
+          <div class="formula practice-equation math" id="practice-expression"></div>
+        </div>
+        <div class="practice-solution" id="practice-solution" aria-live="polite" hidden>
+          <p class="practice-step-count" id="practice-step-count"></p>
+          <div class="practice-proof">
+            <div class="practice-match">
+              <div class="practice-match-formula">
+                <h4 id="practice-identity-title"></h4>
+                <table class="math" aria-label="平方公式與題目各項的對照">
+                  <tbody>
+                    <tr id="practice-identity"></tr>
+                    <tr class="practice-match-arrows" id="practice-match-arrows" aria-hidden="true" hidden><td>↑</td><td>↑</td><td>↑</td><td></td></tr>
+                    <tr id="practice-substitution" hidden></tr>
+                  </tbody>
+                </table>
+              </div>
+              <aside class="practice-note" id="practice-note" aria-label="代入的數" hidden>
+                <p class="practice-equation math" id="practice-coefficient"></p>
+                <p class="practice-equation math" id="practice-parameter" hidden></p>
+                <p class="practice-equation math" id="practice-square" hidden></p>
+              </aside>
+            </div>
+            <p class="practice-equation math" id="practice-chain" hidden></p>
+            <p class="practice-equation practice-fill" id="practice-fill" hidden></p>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -1536,7 +1675,8 @@
       1: advanceLevel1,
       2: advanceLevel2,
       4: advanceLevel4,
-      3: () => setL3Step(l3_step + 1)
+      3: advanceBalanceLesson,
+      5: advancePractice
     };
 
     lessonNext.addEventListener('click', () => {
@@ -1545,12 +1685,23 @@
       lessonAdvance[activeLesson]();
     });
 
+    function canAdvanceBalance() {
+      const next = document.getElementById(`l3-btn-${l3_step + 1}`);
+      return next && !next.disabled;
+    }
+
+    function advanceBalanceLesson() {
+      if (canAdvanceBalance()) setL3Step(l3_step + 1);
+      else advanceToLesson(5);
+    }
+
     function updateLessonNext() {
-      const balanceNext = activeLesson === 3 ? document.getElementById(`l3-btn-${l3_step + 1}`) : null;
-      const complete = activeLesson === 3 && (!balanceNext || balanceNext.disabled);
+      let label = '下一步';
+      if (activeLesson === 3 && !canAdvanceBalance()) label = '進入隨堂練習';
+      if (activeLesson === 5) label = getPracticeNextLabel();
       const cutting = activeLesson === 4 && l4CutStage.classList.contains('is-cutting');
-      lessonNext.setAttribute('aria-disabled', complete || cutting);
-      lessonNextLabel.textContent = complete ? '已完成' : '下一步';
+      lessonNext.setAttribute('aria-disabled', label === '已完成' || cutting);
+      lessonNextLabel.textContent = label;
     }
 
     function advanceToLesson(tabId) {
@@ -1613,10 +1764,16 @@
       tabButtons[next].focus();
     });
 
+    function fractionMarkup(numerator, denominator) {
+      return `<span class="fraction math" role="math" aria-label="${denominator} 分之 ${numerator}"><span>${numerator}</span><span>${denominator}</span></span>`;
+    }
+
+    const halfFraction = fractionMarkup(1, 2);
+
     function createLengthTile(half = false) {
       const strip = document.createElement('div');
       strip.className = half ? 'length-tile half-tile math' : 'length-tile math';
-      strip.textContent = half ? '½x' : 'x';
+      strip.innerHTML = half ? `<span class="half-label">${halfFraction}x</span>` : 'x';
       return strip;
     }
 
@@ -1631,43 +1788,57 @@
     // 學習單對照採用課堂例題的係數。
     const worksheetSteps = {
       distribute: {
-        title: '第一關　把長條分到兩側',
+        title: '第一關　均分長條',
         lines: `<p>每條綠色長條的面積是 <span class="math" data-answer="x"></span>。</p>
           <p>右側放 <span data-answer="3"></span> 條，下側放 <span data-answer="3"></span> 條。</p>`
       },
+      oddDistribute: {
+        title: '第三關第 1 步　兩側各放 2 條',
+        lines: `<p>還剩 <span data-answer="1"></span> 條長條。</p>`
+      },
       halve: {
-        title: '第三關　均分最後一條',
-        lines: `<p>每側再放 <span data-answer="1/2"></span> 條。</p>
-          <p class="math">缺口邊長　2 + <span data-answer="1/2"></span> = <span data-answer="5/2"></span></p>`
+        title: '第三關第 2 步　切開最後一條',
+        lines: `<p>每側再放 <span data-answer="1/2"></span> 條。</p>`
+      },
+      oddLength: {
+        title: '第三關第 3 步　化簡缺口邊長',
+        lines: `<p class="math">缺口邊長　2 + <span data-answer="1/2"></span> = <span data-answer="5/2"></span></p>`
+      },
+      oddCorner: {
+        title: '第三關第 4 步　補上正方形缺口',
+        lines: `<p class="math">缺口的面積　(<span data-answer="5/2"></span>)² = <span data-answer="25/4"></span></p>`
       },
       oddSquare: {
-        title: '第三關　把奇數項配成完全平方式',
-        lines: `<p class="math">缺口的面積　(<span data-answer="5/2"></span>)² = <span data-answer="25/4"></span></p>
-          <p class="math">x² + 5x + <span data-answer="25/4"></span> = (x + <span data-answer="5/2"></span>)²</p>`
+        title: '第三關第 5 步　合成正方形',
+        lines: `<p class="math">整個正方形的邊長　x + <span data-answer="5/2"></span></p>
+          <p class="math">x² + 5x + (<span data-answer="5/2"></span>)²</p>
+          <p class="math">x² + 5x + <span data-answer="25/4"></span> = (x + <span data-answer="5/2"></span>)²</p>
+          <p>配方規則　把一次項係數除以 <span data-answer="2"></span>，再把所得的數平方。</p>`
       },
       move: {
-        title: '第四關第 1 步　移項',
+        title: '第四關第 1 步　把 +4 移到右邊',
         lines: `<p class="math">x² + 6x + 4 − <span data-answer="4"></span> = 0 − <span data-answer="4"></span></p>
           <p class="math">x² + 6x = <span data-answer="−4"></span></p>`
       },
       add: {
-        title: '第四關第 2 步　兩邊同加',
+        title: '第四關第 3 步　右盤也加 9，左邊配成平方',
         lines: `<p class="math">x² + 6x + <span data-answer="9"></span> = −4 + <span data-answer="9"></span></p>
           <p class="math">(x + <span data-answer="3"></span>)² = <span data-answer="−4"></span> + <span data-answer="9"></span></p>`
       },
       simplify: {
-        title: '第四關第 3 步　化簡右盤',
+        title: '第四關第 4 步　化簡右盤',
         lines: `<p class="math"><span data-answer="−4"></span> + <span data-answer="9"></span> = <span data-answer="5"></span></p>
           <p class="math">(x + 3)² = <span data-answer="5"></span></p>`
       },
       roots: {
-        title: '第四關第 4 步　開平方',
+        title: '第四關第 5 步　開平方',
         lines: `<p class="math">x + <span data-answer="3"></span> = ±<math><msqrt><mtext><span data-answer="5"></span></mtext></msqrt></math></p>`
       },
       solve: {
-        title: '第四關第 5 步　求出兩個解',
+        title: '第四關第 6 步　兩邊同減 3',
         lines: `<p class="math">x + <span data-answer="3"></span> − <span data-answer="3"></span> = ±<math><msqrt><mtext><span data-answer="5"></span></mtext></msqrt></math> − <span data-answer="3"></span></p>
-          <p class="math"><span class="formula-part">x = <span class="worksheet-result"><span>−3 ± ${squareRootMarkup(5)}</span></span></span></p>`
+          <p class="math"><span class="formula-part">x = <span class="worksheet-result"><span>−3 ± ${squareRootMarkup(5)}</span></span></span></p>
+          <p>天平填空　左盤加上 4 個小方塊，右盤也要加上 <span data-answer="4"></span> 個。</p>`
       }
     };
     const balanceWorksheetSteps = ['', 'move', '', 'add', 'simplify', 'roots', 'solve'];
@@ -1678,7 +1849,10 @@
       button.setAttribute('aria-expanded', revealed);
       button.textContent = revealed ? '收起本步答案' : '公布本步答案';
       for (const answer of panel.querySelectorAll('[data-answer]')) {
-        answer.textContent = revealed ? answer.dataset.answer : '\u00a0';
+        const value = answer.dataset.answer;
+        const fraction = revealed && value.match(/^(\d+)\/(\d+)$/);
+        if (fraction) answer.innerHTML = fractionMarkup(fraction[1], fraction[2]);
+        else answer.textContent = revealed ? value : '\u00a0';
       }
     }
 
@@ -1845,7 +2019,7 @@
     // 第二關：填補單位方格
     let l2_b = 6;
     const l2FilledCells = new Set();
-    let l2Merged = false;
+    let l2SquareView = 'initial';
     const l2ConstantInput = document.getElementById('l2-q1');
     const l2ExpressionInput = document.getElementById('l2-q2');
     const l2Keypad = document.getElementById('l2-keypad');
@@ -1853,7 +2027,7 @@
 
     function rememberLevel2Step() {
       const state = {
-        b: l2_b, cells: [...l2FilledCells], merged: l2Merged,
+        b: l2_b, cells: [...l2FilledCells], squareView: l2SquareView,
         constant: l2ConstantInput.value, expression: l2ExpressionInput.value,
         activeInput: l2ActiveInput, start: l2ActiveInput.selectionStart, end: l2ActiveInput.selectionEnd
       };
@@ -1861,7 +2035,7 @@
         setLevel2Coefficient(state.b);
         l2FilledCells.clear();
         for (const index of state.cells) l2FilledCells.add(index);
-        l2Merged = state.merged;
+        l2SquareView = state.squareView;
         l2ConstantInput.value = state.constant;
         l2ExpressionInput.value = state.expression;
         selectL2Input(state.activeInput);
@@ -1917,7 +2091,7 @@
     function resetL2Gap(recordStep = true) {
       if (recordStep && (l2FilledCells.size || l2ConstantInput.value || l2ExpressionInput.value)) rememberLevel2Step();
       l2FilledCells.clear();
-      l2Merged = false;
+      l2SquareView = 'initial';
       l2ConstantInput.value = '';
       l2ExpressionInput.value = '';
       selectL2Input(l2ConstantInput);
@@ -1945,7 +2119,7 @@
       const removed = l2FilledCells.delete(index);
       if (!removed) l2FilledCells.add(index);
       const removedCellHadFocus = removed && document.activeElement === document.getElementById('l2-grid-corner').children[index];
-      l2Merged = false;
+      l2SquareView = 'initial';
       updateL2Gap();
       if (removedCellHadFocus) document.getElementById('l2-gap').focus({ preventScroll: true });
     }
@@ -1956,7 +2130,7 @@
       if (l2FilledCells.size !== side ** 2) {
         autoFillL2();
         document.getElementById('l2-diagram').scrollIntoView({ block: 'nearest' });
-      } else if (!l2Merged) {
+      } else if (l2SquareView !== 'square') {
         toggleL2Square();
       } else if (incomplete) {
         document.getElementById('l2-formula-display').scrollIntoView({ block: 'nearest' });
@@ -1969,9 +2143,9 @@
     function toggleL2Square() {
       if (l2FilledCells.size !== (l2_b / 2) ** 2) return;
       rememberLevel2Step();
-      l2Merged = !l2Merged;
+      l2SquareView = l2SquareView === 'square' ? 'tiles' : 'square';
       renderLevel2();
-      if (l2Merged) {
+      if (l2SquareView === 'square') {
         playSuccessSound();
       } else {
         playPopSound();
@@ -1999,7 +2173,9 @@
       const required = side ** 2;
       const filledCount = l2FilledCells.size;
       const complete = filledCount === required;
-      const showSquareAnswer = l2Merged && !getL2IncompleteInput(side);
+      const showSquare = l2SquareView === 'square';
+      const hasCombined = l2SquareView !== 'initial';
+      const showSquareAnswer = hasCombined && !getL2IncompleteInput(side);
       const diagram = document.getElementById('l2-diagram');
 
       const mergeButton = document.getElementById('l2-confirm-square');
@@ -2009,8 +2185,8 @@
       for (const button of fillButtons) button.disabled = complete;
       gapButton.hidden = complete;
       mergeButton.disabled = !complete;
-      mergeButton.textContent = l2Merged ? '查看積木' : '合成正方形';
-      mergeButton.setAttribute('aria-expanded', l2Merged);
+      mergeButton.textContent = showSquare ? '查看積木' : '合成正方形';
+      mergeButton.setAttribute('aria-expanded', showSquare);
 
       const sideLength = `x + ${side}`;
       const area = `(${sideLength})²`;
@@ -2020,10 +2196,10 @@
       face.textContent = showSquareAnswer ? area : '';
       topMeasure.textContent = sideLength;
       leftMeasure.firstElementChild.textContent = sideLength;
-      face.hidden = !l2Merged;
-      topMeasure.hidden = leftMeasure.hidden = !showSquareAnswer;
-      diagram.classList.toggle('is-merged', l2Merged);
-      document.getElementById('l2-square-confirmation').hidden = !l2Merged;
+      face.hidden = !showSquare;
+      topMeasure.hidden = leftMeasure.hidden = !(showSquare && showSquareAnswer);
+      diagram.classList.toggle('is-merged', showSquare);
+      document.getElementById('l2-square-confirmation').hidden = !hasCombined;
       document.getElementById('l2-square-prompt').hidden = showSquareAnswer;
       document.getElementById('l2-square-explanation').hidden = !showSquareAnswer;
       document.getElementById('l2-square-side').textContent = sideLength;
@@ -2042,7 +2218,7 @@
         : filledCount > 0 ? `已放 ${filledCount} 格。` : '想一想，這個缺口要補幾格？';
 
       const grid = document.getElementById('l2-grid-corner');
-      grid.inert = l2Merged;
+      grid.inert = showSquare;
       if (grid.childElementCount !== required) {
         diagram.style.setProperty('--fill-side', side);
         renderStrips(document.getElementById('l2-right-strips'), side);
@@ -2322,7 +2498,7 @@
 
     l4Pool.addEventListener('dragstart', event => {
       if (!event.target.draggable) return;
-      event.dataTransfer.setData(l4TileType, event.target.textContent);
+      event.dataTransfer.setData(l4TileType, event.target.classList.contains('half-tile') ? 'half' : 'whole');
       event.dataTransfer.effectAllowed = 'move';
     });
 
@@ -2341,7 +2517,7 @@
       slot.addEventListener('drop', event => {
         event.preventDefault();
         slot.classList.remove('is-drag-over');
-        const expected = l4_state === 2 ? '½x' : 'x';
+        const expected = l4_state === 2 ? 'half' : 'whole';
         if (event.dataTransfer.getData(l4TileType) === expected) placeL4Strip(side);
       });
     }
@@ -2390,7 +2566,7 @@
       switch (l4_state) {
         case 0:
           runL4Step1();
-          document.querySelector('.board--laser .diagram').scrollIntoView({ block: 'nearest' });
+          document.getElementById('l4-diagram').scrollIntoView({ block: 'nearest' });
           break;
         case 1:
           runL4Step2(false);
@@ -2398,9 +2574,16 @@
         case 2:
           if (!l4Halves.has('right')) placeL4Strip('right');
           else if (!l4Halves.has('bottom')) placeL4Strip('bottom');
-          else runL4Step3();
+          else simplifyL4Side();
           break;
         case 3:
+          fillL4Corner();
+          break;
+        case 4:
+          toggleL4Square();
+          document.getElementById('l4-diagram').scrollIntoView({ block: 'nearest' });
+          break;
+        case 5:
           advanceToLesson(3);
           break;
       }
@@ -2447,28 +2630,70 @@
       if (focusPlacement) l4Slots.right.focus();
     }
 
-    function runL4Step3() {
-      if (l4_state !== 2) return;
+    function simplifyL4Side() {
+      if (l4_state !== 2 || l4Halves.size !== 2) return;
       rememberLevel4Step();
-      l4Halves.add('right').add('bottom');
       l4_state = 3;
+      playPopSound();
+      renderLevel4();
+    }
+
+    function fillL4Corner() {
+      if (l4_state !== 3) return;
+      rememberLevel4Step();
+      l4_state = 4;
       playSuccessSound();
       renderLevel4();
     }
 
-    function renderLevel4() {
-      const buttons = [1, 2, 3].map(step => document.getElementById(`l4-btn-${step}`));
-      const active = document.activeElement;
-      buttons.forEach((button, index) => {
-        button.disabled = index !== l4_state;
-        button.classList.toggle('primary', !button.disabled);
-      });
+    function toggleL4Square() {
+      if (l4_state < 4) return;
+      rememberLevel4Step();
+      if (l4_state === 4) {
+        l4_state = 5;
+        playSuccessSound();
+      } else {
+        l4_state = 4;
+        playPopSound();
+      }
+      renderLevel4();
+    }
 
+    function renderLevel4() {
+      const diagram = document.getElementById('l4-diagram');
       const cut = l4_state >= 2;
-      const filled = l4_state === 3;
+      const simplified = l4_state >= 3;
+      const filled = l4_state >= 4;
+      const merged = l4_state === 5;
       const wholeRemaining = cut ? 0 : 5 - l4Whole.right - l4Whole.bottom;
       const halvesRemaining = cut ? 2 - l4Halves.size : 0;
-      renderWorksheetStep(4, filled ? 'oddSquare' : cut && halvesRemaining === 0 ? 'halve' : '');
+      const canSimplify = l4_state === 2 && halvesRemaining === 0;
+      const canFill = l4_state === 3;
+      const simplifiedSide = fractionMarkup(5, 2);
+      const sideLabel = simplified ? simplifiedSide : cut ? `<span class="l4-measure-value">2 +${halfFraction}</span>` : '2';
+      diagram.classList.toggle('is-cut', cut);
+      diagram.classList.toggle('is-merged', merged);
+      for (const ruler of diagram.querySelectorAll('.measure-top-k, .measure-side-k')) {
+        ruler.hidden = l4_state === 0;
+        ruler.innerHTML = sideLabel;
+      }
+
+      const buttons = [1, 2, 3, 4].map(step => document.getElementById(`l4-btn-${step}`));
+      const mergeButton = document.getElementById('l4-merge');
+      const active = document.activeElement;
+      buttons.forEach((button, index) => {
+        button.disabled = index !== l4_state || (index === 2 && !canSimplify);
+        button.classList.toggle('primary', !button.disabled);
+      });
+      mergeButton.disabled = !filled;
+      mergeButton.lastElementChild.textContent = merged ? '查看積木' : '合成正方形';
+      mergeButton.setAttribute('aria-expanded', merged);
+      for (const id of ['l4-square-face', 'l4-square-top', 'l4-square-left', 'l4-result-card']) {
+        document.getElementById(id).hidden = !merged;
+      }
+
+      const worksheetStep = ['', 'oddDistribute', halvesRemaining === 0 ? 'halve' : '', 'oddLength', 'oddCorner', 'oddSquare'];
+      renderWorksheetStep(4, worksheetStep[l4_state]);
 
       for (const [side, name] of [['right', '右側'], ['bottom', '下側']]) {
         renderStrips(document.getElementById(`l4-${side}-area`), l4Whole[side], l4Halves.has(side));
@@ -2486,22 +2711,25 @@
       const fillGap = document.getElementById('l4-fill-gap');
       corner.hidden = l4_state === 0;
       corner.classList.toggle('is-filled', filled);
-      fillGap.hidden = l4_state !== 2 || halvesRemaining > 0;
+      fillGap.hidden = !(canSimplify || canFill);
+      fillGap.textContent = canFill ? '補缺口' : '化簡邊長';
       cornerLabel.hidden = !fillGap.hidden;
-      cornerLabel.textContent = filled ? '25/4' : '缺口';
+      cornerLabel.innerHTML = filled ? fractionMarkup(25, 4) : '缺口';
 
       const statuses = [
         `剩 ${wholeRemaining} 條。右側 ${l4Whole.right}／2，下側 ${l4Whole.bottom}／2。`,
         '剩 1 條。想好怎麼均分，再按第 2 步看看。',
-        halvesRemaining > 0 ? '右側和下側各放一個 ½x。可以點「＋」或拖曳積木。' : '兩側各有 2½ 個單位，點「補缺口」拼成正方形。',
-        '已補上面積 25/4 的缺口，拼成正方形。'
+        halvesRemaining > 0 ? `右側和下側各放一條面積為 <span class="formula-part">${halfFraction}<var class="math">x</var></span> 的積木。可以點「＋」或拖曳積木。` :
+          '兩側各放好半條。按「下一步」化簡缺口的邊長。',
+        `缺口的長和寬都是 ${simplifiedSide}。想一想，這個缺口的面積是多少？`,
+        `已補上面積 ${fractionMarkup(25, 4)} 的缺口。按「合成正方形」看看完整的邊長和面積。`,
+        '四邊等長。整個正方形的面積是邊長的平方。'
       ];
       document.getElementById('l4-prediction').hidden = l4_state !== 1;
-      document.getElementById('l4-status').textContent = statuses[l4_state];
-      document.getElementById('l4-result-card').hidden = !filled;
-
-      const nextStep = buttons[l4_state] ?? lessonNext;
-      if (buttons.includes(active)) {
+      document.getElementById('l4-pool-label').hidden = filled;
+      document.getElementById('l4-status').innerHTML = statuses[l4_state];
+      const nextStep = buttons[l4_state] ?? (merged ? lessonNext : mergeButton);
+      if (buttons.includes(active) || (active === mergeButton && mergeButton.disabled)) {
         nextStep.focus({ preventScroll: true });
       } else if (active.hidden && [...Object.values(l4Slots), fillGap].includes(active)) {
         const next = Object.values(l4Slots).find(slot => !slot.hidden) ?? (fillGap.hidden ? nextStep : fillGap);
@@ -2509,10 +2737,139 @@
       }
     }
 
+    const practiceProblems = [
+      { part: 'upper', number: 2, numerator: 9, denominator: 1 },
+      { part: 'upper', number: 1, numerator: -12, denominator: 1 },
+      { part: 'upper', number: 3, numerator: 1, denominator: 4 },
+      { part: 'lower', number: 1, numerator: -16, denominator: 1 },
+      { part: 'lower', number: 2, numerator: 7, denominator: 1 },
+      { part: 'lower', number: 3, numerator: -2, denominator: 5 }
+    ];
+    const practiceStepLabels = ['顯示平方公式', '比較一次項', '兩邊除以 2', '代回一次項', '完成配方', '顯示答案'];
+    let practiceIndex = 0;
+    let practiceStep = 0;
+
+    function practiceTitle(problem) {
+      return `${problem.part === 'upper' ? '上半部' : '下半部'}第 ${problem.number} 題`;
+    }
+
+    const practiceButtons = practiceProblems.map((problem, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `第 ${problem.number} 題`;
+      button.setAttribute('aria-label', practiceTitle(problem));
+      button.addEventListener('click', () => {
+        if (index !== practiceIndex) setPracticeProgress(index, 0);
+      });
+      document.getElementById(`practice-${problem.part}-choices`).append(button);
+      return button;
+    });
+
+    function getPracticeNextLabel() {
+      return practiceStepLabels[practiceStep] ?? (practiceIndex < practiceProblems.length - 1 ? '下一題' : '已完成');
+    }
+
+    function advancePractice() {
+      if (practiceStep < practiceStepLabels.length) setPracticeProgress(practiceIndex, practiceStep + 1);
+      else if (practiceIndex < practiceProblems.length - 1) setPracticeProgress(practiceIndex + 1, 0);
+    }
+
+    function setPracticeProgress(index, step) {
+      const previousIndex = practiceIndex;
+      const previousStep = practiceStep;
+      if (index === previousIndex && step === previousStep) return;
+      rememberLessonStep(() => {
+        practiceIndex = previousIndex;
+        practiceStep = previousStep;
+        renderPractice();
+      });
+      practiceIndex = index;
+      practiceStep = step;
+      const resetting = document.activeElement === document.getElementById('practice-reset');
+      renderPractice(index === previousIndex && step === previousStep + 1);
+      if (resetting) lessonNext.focus({ preventScroll: true });
+      if (step <= 1) {
+        document.getElementById(step ? 'practice-solution' : 'practice-question').scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function practiceMagnitude(numerator, denominator) {
+      return denominator === 1 ? String(Math.abs(numerator)) : fractionMarkup(Math.abs(numerator), denominator);
+    }
+
+    function practiceFormula(...parts) {
+      return parts.map(part => `<span class="formula-part">${part}</span>`).join(' ');
+    }
+
+    function practiceTermCells(...terms) {
+      return terms.map(term => `<td>${term}</td>`).join('');
+    }
+
+    function renderPractice(animate = false) {
+      const problem = practiceProblems[practiceIndex];
+      const { numerator, denominator } = problem;
+      const upper = problem.part === 'upper';
+      const negative = numerator < 0;
+      const operator = negative ? '−' : '+';
+      const coefficient = practiceMagnitude(numerator, denominator);
+      const evenNumerator = numerator % 2 === 0;
+      const halfNumerator = Math.abs(evenNumerator ? numerator / 2 : numerator);
+      const halfDenominator = evenNumerator ? denominator : 2 * denominator;
+      const half = practiceMagnitude(halfNumerator, halfDenominator);
+      const constant = practiceMagnitude(halfNumerator ** 2, halfDenominator ** 2);
+      const polynomial = `x² ${operator} ${coefficient}x`;
+      const middleTerm = `${operator} 2 · x · ${half}`;
+      const blank = '<span class="practice-blank" role="img" aria-label="填空"></span>';
+      const derivedFactor = `<strong class="practice-factor${animate && practiceStep === 3 ? ' practice-factor-reveal' : ''}">${half}</strong>`;
+      const placedFactor = `<strong class="practice-factor${animate && practiceStep === 4 ? ' practice-factor-reveal' : ''}">${half}</strong>`;
+      const comparedMiddleTerm = practiceStep < 4
+        ? `${operator} <strong class="practice-factor">${coefficient}</strong>x`
+        : `${operator} 2 · x · ${placedFactor}`;
+
+      practiceButtons.forEach((button, index) => button.setAttribute('aria-pressed', index === practiceIndex));
+      document.getElementById('practice-title').textContent = practiceTitle(problem);
+      document.getElementById('practice-instruction').textContent = upper
+        ? '填上適當的常數，使二次式成為完全平方式。'
+        : '填入要補上的常數和括號裡的數，完成等式。';
+      document.getElementById('practice-expression').innerHTML = upper
+        ? practiceFormula(`${polynomial} + ${blank}`)
+        : practiceFormula(`${polynomial} + ${blank}`, `= (x ${operator} ${blank})²`);
+
+      document.getElementById('practice-identity-title').textContent = negative ? '差的平方公式' : '和的平方公式';
+      document.getElementById('practice-identity').innerHTML = practiceTermCells('x²', `${operator} 2 · x · a`, '+ a²', `= (x ${operator} a)²`);
+      document.getElementById('practice-substitution').innerHTML = practiceTermCells('x²', comparedMiddleTerm, `+ ${blank}`, '');
+      document.getElementById('practice-coefficient').innerHTML = practiceFormula('2 · a =', coefficient);
+      document.getElementById('practice-parameter').innerHTML = practiceFormula('a =', `${coefficient} ÷ 2 = ${derivedFactor}`);
+      document.getElementById('practice-square').innerHTML = practiceFormula(`a² = (${half})²`, `= ${constant}`);
+      const constantAnswer = `<strong class="practice-answer">${constant}</strong>`;
+      const bracketAnswer = `<strong class="practice-answer">${half}</strong>`;
+      document.getElementById('practice-chain').innerHTML = practiceFormula(
+        `${polynomial} + ${constantAnswer}`,
+        `= x² ${middleTerm} + (${half})²`,
+        `= (x ${operator} ${upper ? half : bracketAnswer})²`
+      );
+      document.getElementById('practice-fill').innerHTML = practiceFormula(
+        `常數填 <span class="math">${constantAnswer}</span>${upper ? '。' : '，'}`,
+        ...(upper ? [] : [`括號內填 <span class="math">${bracketAnswer}</span>。`])
+      );
+      for (const id of ['practice-match-arrows', 'practice-substitution', 'practice-note']) {
+        document.getElementById(id).hidden = practiceStep < 2;
+      }
+      document.getElementById('practice-parameter').hidden = practiceStep < 3;
+      document.getElementById('practice-square').hidden = practiceStep < 5;
+      document.getElementById('practice-chain').hidden = practiceStep < 5;
+      document.getElementById('practice-fill').hidden = practiceStep < 6;
+      document.getElementById('practice-solution').hidden = practiceStep === 0;
+      document.getElementById('practice-step-count').textContent = `第 ${practiceStep} 步，共 ${practiceStepLabels.length} 步`;
+      document.getElementById('practice-reset').hidden = practiceStep === 0;
+      updateLessonNext();
+    }
+
     renderLevel1();
     renderLevel2();
     renderLevel3();
     renderLevel4();
+    renderPractice();
 
     const diagramFrames = document.querySelectorAll('.diagram-frame');
     if ('ResizeObserver' in window) {
