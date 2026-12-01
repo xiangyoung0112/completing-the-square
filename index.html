@@ -25,7 +25,7 @@
       --radius: 14px;
       --gap: clamp(12px, 2vw, 24px);
       --pad: clamp(12px, 2.5vw, 30px);
-      --toolbar-inset: clamp(.5rem, 2svh, 1.25rem);
+      --toolbar-inset: clamp(.5rem, 2vh, 1.25rem);
       scroll-padding-block: calc(3.25rem + var(--toolbar-inset)) var(--toolbar-inset);
       font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
     }
@@ -35,7 +35,7 @@
 
     body {
       margin: 0;
-      padding: clamp(8px, 2.2svh, 42px) clamp(12px, 3vw, 36px);
+      padding: clamp(8px, 2.2vh, 42px) clamp(12px, 3vw, 36px);
       background: var(--page);
       color: var(--ink);
       line-height: 1.55;
@@ -449,7 +449,7 @@
     .diagram {
       --diagram-width: 240px;
       /* Reserve space for all eight strips on either side in the first lesson. */
-      --unit: min(3.5rem, var(--compact-tile-height, 5.1svh), calc((var(--diagram-width) - 9 * var(--tile-gap) - 8px) / 13));
+      --unit: min(3.5rem, var(--compact-tile-height, 5.1vh), calc((var(--diagram-width) - 9 * var(--tile-gap) - 8px) / 13));
       --square: calc(5 * var(--unit));
       --tile-gap: clamp(2px, calc(.009 * var(--diagram-width)), .35rem);
       display: grid;
@@ -562,7 +562,7 @@
 
     .diagram--units {
       /* Include the measurement column and enough room for the largest, 5×5 corner. */
-      --unit: min(4rem, var(--compact-tile-height, 5.4svh), calc((var(--diagram-width) - 1.6rem - 6 * var(--tile-gap) - 8px) / 9.5));
+      --unit: min(4rem, var(--compact-tile-height, 5.4vh), calc((var(--diagram-width) - 1.6rem - 6 * var(--tile-gap) - 8px) / 9.5));
       --square: calc(4.5 * var(--unit));
       --fill-side: 3;
       --corner-size: calc(var(--fill-side) * var(--unit) + (var(--fill-side) - 1) * var(--tile-gap));
@@ -767,7 +767,7 @@
     .balance-controls { grid-area: controls; display: grid; min-width: 0; gap: 8px; }
     .balance-controls .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .balance-controls .steps button { min-width: 0; gap: .35rem; padding: .35rem .5rem; }
-    #balance-svg { display: block; width: min(100%, 810px); max-height: 54svh; }
+    #balance-svg { display: block; width: min(100%, 810px); max-height: 54vh; }
     .balance-expanded { flex-basis: 100%; color: var(--muted); }
     .balance-lesson.is-equation-only > .formula {
       display: grid;
@@ -803,7 +803,7 @@
 
     .board--laser .diagram {
       --ruler-size: 2.4rem;
-      --unit: min(3.75rem, var(--compact-tile-height, 6svh), calc((var(--diagram-width) - var(--ruler-size) - 8px) / 6.5));
+      --unit: min(3.75rem, var(--compact-tile-height, 6vh), calc((var(--diagram-width) - var(--ruler-size) - 8px) / 6.5));
       --square: calc(4 * var(--unit));
       --half-unit: calc(var(--unit) / 2);
       --full-extension: calc(2 * var(--unit) + var(--half-unit));
@@ -900,7 +900,7 @@
     .cut-stage .math { font-size: clamp(1.1rem, 3vw, 1.4rem); font-weight: 700; }
     .cut-followup { display: grid; justify-items: center; gap: 6px; }
     .cut-stage.is-cutting .cut-followup { visibility: hidden; }
-    .cut-visual { --cut-strip-width: min(clamp(32px, 11vw, 56px), 7svh); position: relative; display: flex; color: #fff; }
+    .cut-visual { --cut-strip-width: min(clamp(32px, 11vw, 56px), 7vh); position: relative; display: flex; color: #fff; }
 
     .cut-half {
       position: relative;
@@ -970,7 +970,7 @@
     @media (min-width: 760px) {
       #level-4 > .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
       .layout-l1 { grid-template-columns: minmax(250px, 1fr) minmax(0, 2fr); }
-      .fill-board { grid-template-columns: minmax(0, 63svh) minmax(0, 17rem); justify-content: center; }
+      .fill-board { grid-template-columns: minmax(0, 63vh) minmax(0, 17rem); justify-content: center; }
       .fill-actions { display: grid; align-content: center; }
       .cut-stage { grid-template-columns: auto minmax(0, 22rem); justify-content: center; column-gap: clamp(20px, 5vw, 72px); }
       #l4-cut-heading { grid-column: 1 / -1; }
@@ -989,26 +989,26 @@
     }
 
     @media (min-width: 1440px) {
-      :root { font-size: clamp(16px, min(1.05vw, 2.05svh), 38px); }
+      :root { font-size: clamp(16px, min(1.05vw, 2.05vh), 38px); }
       .formula { font-size: 1.65rem; }
       .fill-actions button { min-height: 2.6rem; }
     }
 
     @media (min-width: 760px) and (max-height: 1200px) {
       :root {
-        --gap: clamp(8px, 1.5svh, 15px);
-        --pad: clamp(10px, 2svh, 20px);
-        --compact-tile-height: 4.35svh;
+        --gap: clamp(8px, 1.5vh, 15px);
+        --pad: clamp(10px, 2vh, 20px);
+        --compact-tile-height: 4.35vh;
       }
 
       .wrap { width: min(100%, 86rem); }
       .site-header, .level-nav, .lesson-history { margin-block-end: var(--gap); }
       .l1-problem { padding: var(--pad); }
-      .l1-problem-expression { font-size: clamp(2rem, 6svh, 3.75rem); }
-      .formula--problem > .formula-label:not([hidden]) + .math { font-size: clamp(1.85rem, 6svh, 3.75rem); }
+      .l1-problem-expression { font-size: clamp(2rem, 6vh, 3.75rem); }
+      .formula--problem > .formula-label:not([hidden]) + .math { font-size: clamp(1.85rem, 6vh, 3.75rem); }
       .board--laser { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; }
       .board--laser > .formula { grid-column: 1 / -1; }
-      #balance-svg { max-height: 45svh; }
+      #balance-svg { max-height: 45vh; }
     }
 
     @media (min-width: 900px) and (max-height: 1200px) {
@@ -1689,7 +1689,9 @@
         }
       });
       document.addEventListener('fullscreenchange', () => {
-        fullscreenButton.textContent = document.fullscreenElement ? '離開全螢幕' : '全螢幕';
+        const isFullscreen = Boolean(document.fullscreenElement);
+        fullscreenButton.textContent = isFullscreen ? '離開全螢幕' : '全螢幕';
+        if (isFullscreen) requestAnimationFrame(revealLessonVisual);
       });
     }
 
@@ -1709,11 +1711,13 @@
     lessonBack.addEventListener('click', () => {
       const previous = lessonHistory.pop();
       if (!previous) return;
-      if (previous.tab !== activeLesson) {
+      const changedLesson = previous.tab !== activeLesson;
+      if (changedLesson) {
         showLessonTab(previous.tab);
         document.getElementById('activity').scrollIntoView({ block: 'start' });
       }
       previous.restore?.();
+      if (changedLesson) revealLessonVisual();
       lessonBack.disabled = lessonHistory.length === 0;
       if (lessonBack.disabled) document.getElementById(`tab-btn-${activeLesson}`).focus({ preventScroll: true });
       playPopSound();
@@ -1756,6 +1760,26 @@
     function advanceToLesson(tabId) {
       switchTab(tabId);
       document.getElementById('activity').scrollIntoView({ block: 'start' });
+      revealLessonVisual();
+    }
+
+    function revealLessonVisual() {
+      const panel = document.getElementById(`level-${activeLesson}`);
+      const visual = panel.querySelector('.cut-stage:not([hidden])') ??
+        panel.querySelector('.tile-guide, .diagram, #balance-svg');
+      if (!visual) return;
+
+      const bounds = visual.getBoundingClientRect();
+      if (!bounds.height) return;
+
+      const viewport = window.visualViewport;
+      const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+      const toolbarBottom = lessonNext.parentElement.getBoundingClientRect().bottom;
+      const hiddenByFullscreen = document.fullscreenElement &&
+        (bounds.top < toolbarBottom || bounds.bottom > viewportBottom);
+      if (bounds.top >= viewportBottom || hiddenByFullscreen) {
+        visual.scrollIntoView({ block: 'start', inline: 'nearest' });
+      }
     }
 
     function switchTab(tabId) {
