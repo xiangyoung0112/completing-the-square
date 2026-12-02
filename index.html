@@ -882,6 +882,8 @@
     .cut-pool .length-tile { width: var(--pool-unit); height: calc(4 * var(--pool-unit)); }
     .cut-pool .half-tile { width: calc(var(--pool-unit) / 2); font-size: .55rem; }
     .cut-pool .length-tile[draggable="true"] { cursor: grab; }
+    .cut-pool-actions { display: flex; align-items: center; gap: .65rem; }
+    .cut-pool-actions button { white-space: nowrap; }
 
     .cut-stage {
       --cut-duration: 2100ms;
@@ -1353,7 +1355,7 @@
       <div class="lesson-heading">
         <div>
           <h2 tabindex="-1">第三關　奇數條長條怎麼均分？</h2>
-          <p>點「＋」或拖曳積木。兩側各放好 2 條後，剩下的長條會自動切成兩半。</p>
+          <p>點「＋」或拖曳積木。兩側各放好 2 條後，點最後一條旁的「切成兩半」。</p>
         </div>
         <button type="button" id="l4-reset" onclick="resetL4()">重置過程</button>
       </div>
@@ -1392,7 +1394,10 @@
         </div>
         <div id="l4-pool-strip" class="cut-pool">
           <span id="l4-pool-label">待分配區</span>
-          <div id="l4-pool-content" class="pool-tiles" aria-hidden="true"></div>
+          <div class="cut-pool-actions">
+            <div id="l4-pool-content" class="pool-tiles" aria-hidden="true"></div>
+            <button type="button" id="l4-cut-trigger" class="primary" aria-controls="l4-cut-stage" onclick="beginL4Cut()" hidden>切成兩半</button>
+          </div>
           <span role="status" id="l4-status">剩 5 條</span>
         </div>
         <div class="cut-stage" id="l4-cut-stage" role="group" aria-labelledby="l4-cut-heading" tabindex="-1" hidden>
@@ -2592,6 +2597,7 @@
       bottom: document.getElementById('l4-place-bottom')
     };
     const l4Pool = document.getElementById('l4-pool-content');
+    const l4CutTrigger = document.getElementById('l4-cut-trigger');
     const l4CutStage = document.getElementById('l4-cut-stage');
     const l4CutNext = document.getElementById('l4-cut-next');
     const l4Worksheet = document.getElementById('l4-worksheet-check');
@@ -2613,6 +2619,7 @@
         setWorksheetAnswers(l4Worksheet, revealed);
         showL4CutStage(phase);
         if (phase) l4CutStage.scrollIntoView({ block: 'center' });
+        else if (state === 1) l4CutTrigger.scrollIntoView({ block: 'nearest' });
       });
     }
 
@@ -2665,7 +2672,7 @@
       rememberLevel4Step();
       l4Whole.right = 2;
       l4Whole.bottom = 2;
-      beginL4Cut();
+      prepareL4Cut();
     }
 
     function placeL4Strip(side) {
@@ -2673,7 +2680,7 @@
         rememberLevel4Step();
         l4Whole[side]++;
         if (l4Whole.right === 2 && l4Whole.bottom === 2) {
-          beginL4Cut();
+          prepareL4Cut();
           return;
         }
       } else if (l4_state === 2 && !l4Halves.has(side)) {
@@ -2695,6 +2702,9 @@
         case 0:
           runL4Step1();
           break;
+        case 1:
+          beginL4Cut();
+          break;
         case 2:
           if (!l4Halves.has('right')) placeL4Strip('right');
           else if (!l4Halves.has('bottom')) placeL4Strip('bottom');
@@ -2713,10 +2723,19 @@
       }
     }
 
-    function beginL4Cut() {
-      const focusStage = document.getElementById('level-4').contains(document.activeElement);
+    function prepareL4Cut() {
+      const focusTrigger = document.getElementById('level-4').contains(document.activeElement);
       l4_state = 1;
+      playPopSound();
       renderLevel4();
+      l4CutTrigger.scrollIntoView({ block: 'nearest' });
+      if (focusTrigger) l4CutTrigger.focus({ preventScroll: true });
+    }
+
+    function beginL4Cut() {
+      if (l4_state !== 1 || !l4CutStage.hidden) return;
+      const focusStage = document.activeElement === l4CutTrigger;
+      rememberLevel4Step();
       showL4CutStage('cutting');
       const cutting = l4CutStage.classList.contains('is-cutting');
       if (cutting) {
@@ -2840,7 +2859,7 @@
 
       const statuses = [
         `剩 ${wholeRemaining} 條。右側 ${l4Whole.right}／2，下側 ${l4Whole.bottom}／2。`,
-        '兩側各放好 2 條，剩下的長條要對半切。',
+        '還剩 1 條。想好怎麼均分，再按「切成兩半」。',
         halvesRemaining > 0 ? `右側和下側各放一條面積為 <span class="formula-part">${halfFraction}<var class="math">x</var></span> 的積木。可以點「＋」或拖曳積木。` :
           '兩側各放好半條。按「下一步」化簡缺口的邊長。',
         `缺口的長和寬都是 ${simplifiedSide}。想一想，這個缺口的面積是多少？`,
@@ -2848,6 +2867,7 @@
         '四邊等長。整個正方形的面積是邊長的平方。'
       ];
       document.getElementById('l4-pool-label').hidden = filled;
+      l4CutTrigger.hidden = l4_state !== 1;
       document.getElementById('l4-status').innerHTML = statuses[l4_state];
       if (l4_state === 1) return;
       const nextStep = buttons.get(l4_state) ?? (merged ? lessonNext : mergeButton);
