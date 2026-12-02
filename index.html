@@ -1399,6 +1399,7 @@
             <button type="button" id="l4-cut-trigger" class="primary" aria-controls="l4-cut-stage" onclick="beginL4Cut()" hidden>切成兩半</button>
           </div>
           <span role="status" id="l4-status">剩 5 條</span>
+          <button type="button" id="l4-square-toggle" class="primary" aria-controls="l4-square-face l4-result-card" aria-expanded="false" onclick="toggleL4Square()" hidden>合成正方形</button>
         </div>
         <div class="cut-stage" id="l4-cut-stage" role="group" aria-labelledby="l4-cut-heading" tabindex="-1" hidden>
           <h3 id="l4-cut-heading">沿中線切開長條</h3>
@@ -2600,6 +2601,7 @@
     const l4CutTrigger = document.getElementById('l4-cut-trigger');
     const l4CutStage = document.getElementById('l4-cut-stage');
     const l4CutNext = document.getElementById('l4-cut-next');
+    const l4SquareToggle = document.getElementById('l4-square-toggle');
     const l4Worksheet = document.getElementById('l4-worksheet-check');
     const l4TileType = 'application/x-math-length-tile';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -2715,7 +2717,6 @@
           break;
         case 4:
           toggleL4Square();
-          document.getElementById('l4-diagram').scrollIntoView({ block: 'nearest' });
           break;
         case 5:
           advanceToLesson(3);
@@ -2798,6 +2799,7 @@
         playPopSound();
       }
       renderLevel4();
+      document.getElementById('l4-diagram').scrollIntoView({ block: 'nearest' });
     }
 
     function renderLevel4() {
@@ -2826,9 +2828,13 @@
         button.disabled = step !== l4_state || (step === 2 && !canSimplify);
         button.classList.toggle('primary', !button.disabled);
       }
+      const squareAction = merged ? '還原成積木' : '合成正方形';
       mergeButton.disabled = !filled;
-      mergeButton.lastElementChild.textContent = merged ? '查看積木' : '合成正方形';
+      mergeButton.lastElementChild.textContent = squareAction;
       mergeButton.setAttribute('aria-expanded', merged);
+      l4SquareToggle.hidden = !filled;
+      l4SquareToggle.textContent = squareAction;
+      l4SquareToggle.setAttribute('aria-expanded', merged);
       for (const id of ['l4-square-face', 'l4-square-top', 'l4-square-left', 'l4-result-card']) {
         document.getElementById(id).hidden = !merged;
       }
@@ -2871,7 +2877,7 @@
       document.getElementById('l4-status').innerHTML = statuses[l4_state];
       if (l4_state === 1) return;
       const nextStep = buttons.get(l4_state) ?? (merged ? lessonNext : mergeButton);
-      if ([...buttons.values()].includes(active) || (active === mergeButton && mergeButton.disabled)) {
+      if ([...buttons.values()].includes(active) || (!filled && (active === mergeButton || active === l4SquareToggle))) {
         nextStep.focus({ preventScroll: true });
       } else if (active.hidden && [...Object.values(l4Slots), fillGap].includes(active)) {
         const next = Object.values(l4Slots).find(slot => !slot.hidden) ?? (fillGap.hidden ? nextStep : fillGap);
