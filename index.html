@@ -2591,6 +2591,7 @@
 
     // 第三關：將最後一條對半切
     let l4_state = 0;
+    let l4HasMergedSquare = false;
     const l4Whole = { right: 0, bottom: 0 };
     const l4Halves = new Set();
     const l4Slots = {
@@ -2608,12 +2609,14 @@
 
     function rememberLevel4Step() {
       const state = l4_state;
+      const hasMergedSquare = l4HasMergedSquare;
       const whole = { ...l4Whole };
       const halves = [...l4Halves];
       const phase = l4CutStage.hidden ? '' : l4CutStage.classList.contains('is-cutting') ? 'cutting' : 'complete';
       const revealed = l4Worksheet.classList.contains('is-revealed');
       rememberLessonStep(() => {
         l4_state = state;
+        l4HasMergedSquare = hasMergedSquare;
         Object.assign(l4Whole, whole);
         l4Halves.clear();
         for (const side of halves) l4Halves.add(side);
@@ -2662,6 +2665,7 @@
       if (l4_state || l4Whole.right || l4Whole.bottom) rememberLevel4Step();
       showL4CutStage('');
       l4_state = 0;
+      l4HasMergedSquare = false;
       l4Whole.right = 0;
       l4Whole.bottom = 0;
       l4Halves.clear();
@@ -2793,13 +2797,15 @@
       rememberLevel4Step();
       if (l4_state === 4) {
         l4_state = 5;
+        l4HasMergedSquare = true;
         playSuccessSound();
       } else {
         l4_state = 4;
         playPopSound();
       }
       renderLevel4();
-      document.getElementById('l4-diagram').scrollIntoView({ block: 'nearest' });
+      const scrollTarget = l4_state === 4 ? l4Worksheet : document.getElementById('l4-diagram');
+      scrollTarget.scrollIntoView({ block: 'nearest' });
     }
 
     function renderLevel4() {
@@ -2839,7 +2845,7 @@
         document.getElementById(id).hidden = !merged;
       }
 
-      const worksheetStep = ['', 'oddDistribute', halvesRemaining === 0 ? 'halve' : '', 'oddLength', 'oddCorner', 'oddSquare'];
+      const worksheetStep = ['', 'oddDistribute', halvesRemaining === 0 ? 'halve' : '', 'oddLength', l4HasMergedSquare ? 'oddSquare' : 'oddCorner', 'oddSquare'];
       renderWorksheetStep(4, worksheetStep[l4_state]);
 
       for (const [side, name] of [['right', '右側'], ['bottom', '下側']]) {
