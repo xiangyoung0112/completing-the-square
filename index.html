@@ -92,9 +92,10 @@
     }
 
     .lesson-history button { pointer-events: auto; box-shadow: 0 2px 8px #172c461a; }
-    #fullscreen-btn { margin-inline-start: auto; }
+    .lesson-history #fullscreen-btn, #lesson-next-right { margin-inline-start: auto; }
     .fullscreen-status { margin-block: 0 .5rem; color: var(--muted); text-align: end; }
-    #lesson-next[aria-disabled="true"] { background: #edf1f5; border-color: var(--line); color: #5b6b7c; cursor: default; translate: none; }
+    .lesson-next[aria-disabled="true"] { background: #edf1f5; border-color: var(--line); color: #5b6b7c; cursor: default; translate: none; }
+    .lesson-next-short { display: none; }
 
     button, input { font: inherit; }
     button {
@@ -664,27 +665,31 @@
 
     .worksheet-check {
       display: grid;
+      grid-column: 1 / -1;
+      justify-self: center;
       align-content: start;
+      width: min(100%, 48rem);
       min-width: 0;
-      gap: 4px;
+      gap: 8px;
       padding: clamp(8px, 1.2vw, 12px);
       scroll-margin-block-end: 8px;
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--board);
+      text-align: center;
     }
 
     .worksheet-check-heading {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      display: flex;
       align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
     .worksheet-check-heading h3 { font-size: clamp(.95rem, 1.65vw, 1.15rem); line-height: 1.35; }
     .worksheet-check-heading button { padding: .3rem .65rem; font-size: .9375rem; white-space: nowrap; }
     .worksheet-check-lines { display: grid; gap: 3px; font-size: clamp(1rem, 2.15vw, 1.375rem); line-height: 1.4; }
-    .controls > .worksheet-check { grid-column: 1 / -1; }
     .worksheet-check-lines :is([data-answer], .worksheet-result) {
       display: inline-block;
       min-width: 1.5em;
@@ -699,11 +704,11 @@
     .worksheet-check-lines mtext [data-answer] { line-height: 1; }
     .worksheet-check:not(.is-revealed) .worksheet-result > span { visibility: hidden; }
     .worksheet-check.is-revealed :is([data-answer], .worksheet-result) { color: #135940; background: #d5efdf; font-weight: 700; }
-    .practice-choices { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+    .practice-choices { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 24px; }
     .practice-choice-group { display: grid; gap: 6px; }
     .practice-choice-group h3 { color: var(--muted); }
     .practice-choice-group .choice { display: flex; flex-wrap: wrap; gap: 8px; }
-    .practice-problem { display: grid; gap: 12px; }
+    .practice-problem { display: grid; gap: 12px; justify-self: center; width: min(100%, 56rem); min-width: 0; }
     .practice-question { display: grid; gap: 4px; }
     .practice-question-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
     .practice-question h3 { font-size: clamp(1.12rem, 2vw, 1.4rem); }
@@ -783,7 +788,7 @@
       animation: balance-equation-in 300ms cubic-bezier(.2, .8, .2, 1) both;
     }
     .balance-equation-status { max-width: 36ch; font-size: clamp(.875rem, 1.4vw, 1rem); font-weight: 400; color: var(--muted); }
-    .balance-lesson:has(#l3-worksheet-check[data-step="roots"]:not(.is-revealed))
+    #level-3:has(#l3-worksheet-check[data-step="roots"]:not(.is-revealed))
       :is(#l3-equation-display, #l3-equation-status) {
       display: none;
     }
@@ -1027,6 +1032,11 @@
 
     @media (max-width: 650px) {
       .level-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lesson-history { gap: .25rem; }
+      .lesson-history button { padding-inline: .35rem; }
+      .lesson-history button > [aria-hidden="true"] { display: none; }
+      .lesson-next .lesson-next-label { display: none; }
+      .lesson-next .lesson-next-short { display: inline; }
     }
 
     @media (max-width: 540px) {
@@ -1082,8 +1092,9 @@
 
   <div class="lesson-history wrap" role="group" aria-label="教學步驟">
     <button type="button" id="lesson-back" aria-controls="activity" disabled><span aria-hidden="true">←</span> 上一步</button>
-    <button type="button" class="primary" id="lesson-next" aria-controls="activity"><span id="lesson-next-label">下一步</span> <span aria-hidden="true">→</span></button>
+    <button type="button" class="primary lesson-next" id="lesson-next" aria-controls="activity"><span class="lesson-next-label">下一步</span><span class="lesson-next-short">下一步</span> <span aria-hidden="true">→</span></button>
     <button type="button" id="fullscreen-btn" hidden>全螢幕</button>
+    <button type="button" class="primary lesson-next" id="lesson-next-right" aria-controls="activity"><span class="lesson-next-label">下一步</span><span class="lesson-next-short">下一步</span> <span aria-hidden="true">→</span></button>
   </div>
   <p id="fullscreen-status" class="fullscreen-status wrap" role="status" hidden></p>
 
@@ -1225,13 +1236,6 @@
             <button type="button" id="l1-target-toggle" aria-pressed="true" aria-controls="l1-target-outline l1-target-caption" onclick="toggleLevel1Target()">正方形預覽</button>
             <button type="button" onclick="resetLevel1()">收回所有長條</button>
           </div>
-          <section class="worksheet-check" id="l1-worksheet-check" aria-labelledby="l1-worksheet-title" hidden>
-            <div class="worksheet-check-heading">
-              <h3 id="l1-worksheet-title"></h3>
-              <button type="button" class="primary" aria-controls="l1-worksheet-lines" aria-expanded="false">公布本步答案</button>
-            </div>
-            <div class="worksheet-check-lines" id="l1-worksheet-lines" aria-live="polite"></div>
-          </section>
         </div>
 
         <div class="board board--stacked">
@@ -1252,6 +1256,13 @@
           <p class="status" id="l1-status-msg" role="status"></p>
         </div>
       </div>
+      <section class="worksheet-check" id="l1-worksheet-check" aria-labelledby="l1-worksheet-title" hidden>
+        <div class="worksheet-check-heading">
+          <h3 id="l1-worksheet-title"></h3>
+          <button type="button" class="primary" aria-controls="l1-worksheet-lines" aria-expanded="false">公布本步答案</button>
+        </div>
+        <div class="worksheet-check-lines" id="l1-worksheet-lines" aria-live="polite"></div>
+      </section>
     </section>
 
     <section id="level-2" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-2" hidden>
@@ -1314,16 +1325,6 @@
             <button type="button" class="primary" id="l2-fill-all" onclick="autoFillL2()">填滿缺口</button>
             <button type="button" class="primary fill-merge-button" id="l2-confirm-square" onclick="toggleL2Square()" aria-controls="l2-square-face" aria-expanded="false" disabled>合成正方形</button>
           </div>
-          <section class="worksheet-check" id="l2-worksheet-check" aria-labelledby="l2-worksheet-title">
-            <div class="worksheet-check-heading">
-              <h3 id="l2-worksheet-title">學習單｜第二關　填滿缺口</h3>
-              <button type="button" class="primary" aria-controls="l2-worksheet-lines" aria-expanded="false">公布本步答案</button>
-            </div>
-            <div class="worksheet-check-lines" id="l2-worksheet-lines" aria-live="polite">
-              <p class="math">缺口的長 × 寬 <span class="formula-part"><span data-answer="3">&nbsp;</span> × <span data-answer="3">&nbsp;</span> = <span data-answer="9">&nbsp;</span></span></p>
-              <p class="math formula-part">x² + 6x + <span data-answer="9">&nbsp;</span> = (x + <span data-answer="3">&nbsp;</span>)²</p>
-            </div>
-          </section>
         </div>
         <div class="status" id="l2-square-confirmation" data-state="success" role="group" aria-labelledby="l2-square-heading" aria-describedby="l2-square-definition" hidden>
           <h3 id="l2-square-heading">拼成正方形了！</h3>
@@ -1332,6 +1333,17 @@
           <p id="l2-square-definition">湊成正方形後，面積可以寫成邊長的平方。像這樣能寫成一次式平方的二次式，叫做<strong>完全平方式</strong>。</p>
         </div>
       </div>
+
+      <section class="worksheet-check" id="l2-worksheet-check" aria-labelledby="l2-worksheet-title">
+        <div class="worksheet-check-heading">
+          <h3 id="l2-worksheet-title">學習單｜第二關　填滿缺口</h3>
+          <button type="button" class="primary" aria-controls="l2-worksheet-lines" aria-expanded="false">公布本步答案</button>
+        </div>
+        <div class="worksheet-check-lines" id="l2-worksheet-lines" aria-live="polite">
+          <p class="math">缺口的長 × 寬 <span class="formula-part"><span data-answer="3">&nbsp;</span> × <span data-answer="3">&nbsp;</span> = <span data-answer="9">&nbsp;</span></span></p>
+          <p class="math formula-part">x² + 6x + <span data-answer="9">&nbsp;</span> = (x + <span data-answer="3">&nbsp;</span>)²</p>
+        </div>
+      </section>
 
       <div class="derivation" id="l2-derivation-card" hidden>
         <h3>從原式到完全平方式</h3>
@@ -1364,14 +1376,6 @@
         <button type="button" id="l4-btn-4" onclick="fillL4Corner()" disabled><span class="step-number" aria-hidden="true">4</span>補上正方形缺口</button>
         <button type="button" id="l4-merge" class="primary" onclick="toggleL4Square()" aria-controls="l4-square-face l4-result-card" aria-expanded="false" disabled><span class="step-number" aria-hidden="true">5</span><span>合成正方形</span></button>
       </div>
-      <section class="worksheet-check" id="l4-worksheet-check" aria-labelledby="l4-worksheet-title" hidden>
-        <div class="worksheet-check-heading">
-          <h3 id="l4-worksheet-title"></h3>
-          <button type="button" class="primary" aria-controls="l4-worksheet-lines" aria-expanded="false">公布本步答案</button>
-        </div>
-        <div class="worksheet-check-lines" id="l4-worksheet-lines" aria-live="polite"></div>
-      </section>
-
       <div class="board board--stacked board--laser">
         <div class="formula math">x² + 5x</div>
         <div class="diagram-frame">
@@ -1419,6 +1423,14 @@
         </div>
       </div>
 
+      <section class="worksheet-check" id="l4-worksheet-check" aria-labelledby="l4-worksheet-title" hidden>
+        <div class="worksheet-check-heading">
+          <h3 id="l4-worksheet-title"></h3>
+          <button type="button" class="primary" aria-controls="l4-worksheet-lines" aria-expanded="false">公布本步答案</button>
+        </div>
+        <div class="worksheet-check-lines" id="l4-worksheet-lines" aria-live="polite"></div>
+      </section>
+
       <div id="l4-result-card" class="formula math" role="status" hidden>
         <span class="formula-part">正方形的邊長是 x + <span class="fraction" role="math" aria-label="二分之五"><span>5</span><span>2</span></span>，面積為</span>
         <span class="formula-part">x² + 5x + <span class="fraction" role="math" aria-label="四分之二十五"><span>25</span><span>4</span></span></span>
@@ -1451,13 +1463,6 @@
             <button type="button" id="l3-btn-5" aria-pressed="false" onclick="setL3Step(5)" disabled><span class="step-number" aria-hidden="true">5</span><span id="l3-root-action">開平方</span></button>
             <button type="button" id="l3-btn-6" aria-pressed="false" onclick="setL3Step(6)" disabled><span class="step-number" aria-hidden="true">6</span><span id="l3-subtract-side">兩邊同減 3</span></button>
           </div>
-          <section class="worksheet-check" id="l3-worksheet-check" aria-labelledby="l3-worksheet-title" hidden>
-            <div class="worksheet-check-heading">
-              <h3 id="l3-worksheet-title"></h3>
-              <button type="button" class="primary" aria-controls="l3-worksheet-lines" aria-expanded="false">公布本步答案</button>
-            </div>
-            <div class="worksheet-check-lines" id="l3-worksheet-lines" aria-live="polite"></div>
-          </section>
         </div>
 
         <div class="board board--stacked board--balance">
@@ -1480,6 +1485,14 @@
           <p class="status" id="l3-status" role="status">天平兩端平衡。</p>
         </div>
       </div>
+
+      <section class="worksheet-check" id="l3-worksheet-check" aria-labelledby="l3-worksheet-title" hidden>
+        <div class="worksheet-check-heading">
+          <h3 id="l3-worksheet-title"></h3>
+          <button type="button" class="primary" aria-controls="l3-worksheet-lines" aria-expanded="false">公布本步答案</button>
+        </div>
+        <div class="worksheet-check-lines" id="l3-worksheet-lines" aria-live="polite"></div>
+      </section>
 
       <button type="button" id="open-practice" onclick="openLesson(5)">進入隨堂練習</button>
     </section>
@@ -1699,7 +1712,8 @@
     const tabButtons = [...document.querySelectorAll('.tab-btn')];
     const lessonBack = document.getElementById('lesson-back');
     const lessonNext = document.getElementById('lesson-next');
-    const lessonNextLabel = document.getElementById('lesson-next-label');
+    const lessonNextButtons = document.querySelectorAll('.lesson-next');
+    const teachingToolbar = lessonBack.parentElement;
     const lessonHistory = [];
     let activeLesson = 0;
 
@@ -1732,11 +1746,13 @@
       5: advancePractice
     };
 
-    lessonNext.addEventListener('click', () => {
-      if (lessonNext.getAttribute('aria-disabled') === 'true') return;
-      lessonNext.focus({ preventScroll: true });
-      lessonAdvance[activeLesson]();
-    });
+    for (const button of lessonNextButtons) {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        button.focus({ preventScroll: true });
+        lessonAdvance[activeLesson]();
+      });
+    }
 
     function canAdvanceBalance() {
       const next = document.getElementById(`l3-btn-${l3_step + 1}`);
@@ -1753,8 +1769,12 @@
       if (activeLesson === 3 && !canAdvanceBalance()) label = '進入隨堂練習';
       if (activeLesson === 5) label = getPracticeNextLabel();
       const cutting = activeLesson === 4 && l4CutStage.classList.contains('is-cutting');
-      lessonNext.setAttribute('aria-disabled', label === '已完成' || cutting);
-      lessonNextLabel.textContent = label;
+      const shortLabel = label === '進入隨堂練習' ? '隨堂練習' : label.length > 4 ? '下一步' : label;
+      for (const button of lessonNextButtons) {
+        button.setAttribute('aria-disabled', label === '已完成' || cutting);
+        button.querySelector('.lesson-next-label').textContent = label;
+        button.querySelector('.lesson-next-short').textContent = shortLabel;
+      }
     }
 
     function advanceToLesson(tabId) {
@@ -1774,7 +1794,7 @@
 
       const viewport = window.visualViewport;
       const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
-      const toolbarBottom = lessonNext.parentElement.getBoundingClientRect().bottom;
+      const toolbarBottom = teachingToolbar.getBoundingClientRect().bottom;
       const hiddenByFullscreen = document.fullscreenElement &&
         (bounds.top < toolbarBottom || bounds.bottom > viewportBottom);
       if (bounds.top >= viewportBottom || hiddenByFullscreen) {
