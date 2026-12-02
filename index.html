@@ -385,15 +385,8 @@
     }
 
     .math { font-family: Cambria, "Times New Roman", serif; }
-    .square-root { display: inline-block; white-space: nowrap; font-family: "Cambria Math", Cambria, serif; }
-    .square-root-symbol { font-size: 1.15em; line-height: 1; }
-    .square-root-value {
-      display: inline-block;
-      margin-left: -.045em;
-      padding: .04em .1em 0;
-      border-top: .075em solid currentColor;
-      line-height: 1;
-    }
+    .math math { font-family: "Cambria Math", math; }
+    .square-root-fallback { display: inline-block; white-space: nowrap; }
     .formula-part { white-space: nowrap; }
     .fraction {
       display: inline-grid;
@@ -702,7 +695,7 @@
     }
 
     .worksheet-check-lines .worksheet-result { min-width: 3.75em; }
-    .worksheet-check-lines .square-root-value [data-answer] { line-height: 1; }
+    .worksheet-check-lines :is(mtext, .square-root-fallback) [data-answer] { line-height: 1; }
     .worksheet-result:not(.is-revealed) > span { visibility: hidden; }
     .worksheet-check-lines .is-revealed { color: #135940; background: #d5efdf; font-weight: 700; }
     .practice-choices { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 24px; }
@@ -1908,6 +1901,7 @@
     }
 
     // 學習單對照採用課堂例題的係數。
+    const nativeMathLayout = window.CSS?.supports?.('display', 'math') ?? false;
     const worksheetSteps = {
       distribute: {
         title: '第一關　均分長條',
@@ -2499,9 +2493,13 @@
     }
 
     function squareRootMarkup(radicand, worksheetBlank = false) {
-      const value = worksheetBlank ? `<span data-answer="${radicand}"></span>` : radicand;
-      const label = worksheetBlank ? '' : ` role="math" aria-label="根號 ${radicand}"`;
-      return `<span class="square-root"${label}><span class="square-root-symbol">√</span><span class="square-root-value">${value}</span></span>`;
+      const blank = worksheetBlank ? `<span data-answer="${radicand}"></span>` : '';
+      if (nativeMathLayout) {
+        const value = worksheetBlank ? `<mtext>${blank}</mtext>` : `<mn>${radicand}</mn>`;
+        return `<math><msqrt>${value}</msqrt></math>`;
+      }
+      const value = radicand < 10 ? blank || radicand : `(${blank || radicand})`;
+      return `<span class="square-root-fallback">√${value}</span>`;
     }
 
     function formatL3Root(value) {
