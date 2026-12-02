@@ -42,6 +42,7 @@
     }
 
     :root:fullscreen { background: var(--page); overflow: auto; }
+    :root.is-presenting :is(.site-header, .site-nav) { display: none; }
     .wrap { width: min(100%, max(1160px, 79vw)); margin-inline: auto; }
 
     .skip-link {
@@ -93,7 +94,6 @@
 
     .lesson-history button { pointer-events: auto; box-shadow: 0 2px 8px #172c461a; }
     .lesson-history #fullscreen-btn, #lesson-next-right { margin-inline-start: auto; }
-    .fullscreen-status { margin-block: 0 .5rem; color: var(--muted); text-align: end; }
     .lesson-next[aria-disabled="true"] { background: #edf1f5; border-color: var(--line); color: #5b6b7c; cursor: default; translate: none; }
     .lesson-next-short { display: none; }
 
@@ -212,13 +212,6 @@
 
     .l1-problem summary { width: fit-content; padding: 10px 4px; color: var(--accent); font-weight: 700; cursor: pointer; }
     .l1-problem details p { padding: 0 4px 4px; color: var(--muted); }
-
-    .prediction {
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--board);
-    }
 
     .tile-guide {
       --guide-x: clamp(64px, 17vw, 96px);
@@ -973,7 +966,7 @@
     @keyframes enter { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0; } }
 
     @media (min-width: 760px) {
-      #level-4 > .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      #level-4 > .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .layout-l1 { grid-template-columns: minmax(250px, 1fr) minmax(0, 2fr); }
       .fill-board { grid-template-columns: minmax(0, 63vh) minmax(0, 17rem); justify-content: center; }
       .fill-actions { display: grid; align-content: center; }
@@ -1079,7 +1072,7 @@
     <button type="button" id="mute-btn" onclick="toggleMute()">音效：開</button>
   </header>
 
-  <nav class="wrap" aria-label="配方法關卡">
+  <nav class="site-nav wrap" aria-label="配方法關卡">
     <div class="level-nav" role="tablist" aria-label="選擇關卡">
       <button type="button" class="tab-btn" role="tab" id="tab-btn-0" aria-controls="level-0" aria-selected="true" onclick="openLesson(0)">認識積木</button>
       <button type="button" class="tab-btn" role="tab" id="tab-btn-1" aria-controls="level-1" aria-selected="false" tabindex="-1" onclick="openLesson(1)"><span class="tab-number">01</span>均分長條</button>
@@ -1093,10 +1086,9 @@
   <div class="lesson-history wrap" role="group" aria-label="教學步驟">
     <button type="button" id="lesson-back" aria-controls="activity" disabled><span aria-hidden="true">←</span> 上一步</button>
     <button type="button" class="primary lesson-next" id="lesson-next" aria-controls="activity"><span class="lesson-next-label">下一步</span><span class="lesson-next-short">下一步</span> <span aria-hidden="true">→</span></button>
-    <button type="button" id="fullscreen-btn" hidden>全螢幕</button>
+    <button type="button" id="fullscreen-btn" aria-pressed="false">全螢幕</button>
     <button type="button" class="primary lesson-next" id="lesson-next-right" aria-controls="activity"><span class="lesson-next-label">下一步</span><span class="lesson-next-short">下一步</span> <span aria-hidden="true">→</span></button>
   </div>
-  <p id="fullscreen-status" class="fullscreen-status wrap" role="status" hidden></p>
 
   <main class="lesson wrap" id="activity" tabindex="-1">
     <section id="level-0" class="tab-content" role="tabpanel" aria-labelledby="tab-btn-0">
@@ -1360,21 +1352,16 @@
       <div class="lesson-heading">
         <div>
           <h2 tabindex="-1">第三關　奇數條長條怎麼均分？</h2>
-          <p>點圖上的「＋」或拖曳積木，先在右側和下側各放 2 條。</p>
+          <p>點「＋」或拖曳積木。兩側各放好 2 條後，剩下的長條會自動切成兩半。</p>
         </div>
         <button type="button" id="l4-reset" onclick="resetL4()">重置過程</button>
       </div>
 
-      <div class="prediction" id="l4-prediction" hidden>
-        <p><strong>先猜一猜。</strong> 兩側各放了 2 條。剩下的 1 條怎麼分，才能讓兩側增加一樣多？</p>
-      </div>
-
       <div class="steps" role="group" aria-label="奇數項配方步驟">
         <button type="button" id="l4-btn-1" class="primary" onclick="runL4Step1()"><span class="step-number" aria-hidden="true">1</span>兩側各放 2 條</button>
-        <button type="button" id="l4-btn-2" onclick="runL4Step2()" aria-controls="l4-cut-stage" disabled><span class="step-number" aria-hidden="true">2</span>切開最後一條</button>
-        <button type="button" id="l4-btn-3" onclick="simplifyL4Side()" disabled><span class="step-number" aria-hidden="true">3</span>化簡缺口邊長</button>
-        <button type="button" id="l4-btn-4" onclick="fillL4Corner()" disabled><span class="step-number" aria-hidden="true">4</span>補上正方形缺口</button>
-        <button type="button" id="l4-merge" class="primary" onclick="toggleL4Square()" aria-controls="l4-square-face l4-result-card" aria-expanded="false" disabled><span class="step-number" aria-hidden="true">5</span><span>合成正方形</span></button>
+        <button type="button" id="l4-btn-3" onclick="simplifyL4Side()" disabled><span class="step-number" aria-hidden="true">2</span>化簡缺口邊長</button>
+        <button type="button" id="l4-btn-4" onclick="fillL4Corner()" disabled><span class="step-number" aria-hidden="true">3</span>補上正方形缺口</button>
+        <button type="button" id="l4-merge" class="primary" onclick="toggleL4Square()" aria-controls="l4-square-face l4-result-card" aria-expanded="false" disabled><span class="step-number" aria-hidden="true">4</span><span>合成正方形</span></button>
       </div>
       <div class="board board--stacked board--laser">
         <div class="formula math">x² + 5x</div>
@@ -1687,26 +1674,37 @@
     }
 
     const fullscreenButton = document.getElementById('fullscreen-btn');
-    const fullscreenStatus = document.getElementById('fullscreen-status');
-    if (document.fullscreenEnabled) {
-      fullscreenButton.hidden = false;
-      fullscreenButton.addEventListener('click', async () => {
-        fullscreenStatus.hidden = true;
-        try {
-          if (document.fullscreenElement) await document.exitFullscreen();
-          else await document.documentElement.requestFullscreen();
-        } catch {
-          fullscreenStatus.textContent = '請使用瀏覽器的全螢幕功能。';
-          fullscreenStatus.hidden = false;
-          fullscreenStatus.scrollIntoView({ block: 'nearest' });
-        }
-      });
-      document.addEventListener('fullscreenchange', () => {
-        const isFullscreen = Boolean(document.fullscreenElement);
-        fullscreenButton.textContent = isFullscreen ? '離開全螢幕' : '全螢幕';
-        if (isFullscreen) requestAnimationFrame(revealLessonVisual);
-      });
+    const presentationRoot = document.documentElement;
+
+    function setPresentationMode(enabled) {
+      presentationRoot.classList.toggle('is-presenting', enabled);
+      fullscreenButton.setAttribute('aria-pressed', enabled);
+      fullscreenButton.textContent = enabled ? '離開全螢幕' : '全螢幕';
+      window.scrollTo(0, 0);
+      if (enabled) requestAnimationFrame(revealLessonVisual);
     }
+
+    fullscreenButton.addEventListener('click', async () => {
+      if (presentationRoot.classList.contains('is-presenting')) {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else setPresentationMode(false);
+      } else {
+        setPresentationMode(true);
+        if (document.fullscreenEnabled) {
+          try {
+            await presentationRoot.requestFullscreen();
+          } catch {
+            // Keep the presentation layout when the browser blocks native fullscreen.
+          }
+        }
+      }
+    });
+    document.addEventListener('fullscreenchange', () => setPresentationMode(Boolean(document.fullscreenElement)));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !document.fullscreenElement && presentationRoot.classList.contains('is-presenting')) {
+        setPresentationMode(false);
+      }
+    });
 
     // 關卡分頁
     const tabButtons = [...document.querySelectorAll('.tab-btn')];
@@ -1733,7 +1731,10 @@
       previous.restore?.();
       if (changedLesson) revealLessonVisual();
       lessonBack.disabled = lessonHistory.length === 0;
-      if (lessonBack.disabled) document.getElementById(`tab-btn-${activeLesson}`).focus({ preventScroll: true });
+      if (lessonBack.disabled) {
+        const focusTarget = presentationRoot.classList.contains('is-presenting') ? lessonNext : tabButtons.find(button => button.tabIndex === 0);
+        focusTarget.focus({ preventScroll: true });
+      }
       playPopSound();
     });
 
@@ -1795,7 +1796,7 @@
       const viewport = window.visualViewport;
       const viewportBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
       const toolbarBottom = teachingToolbar.getBoundingClientRect().bottom;
-      const hiddenByFullscreen = document.fullscreenElement &&
+      const hiddenByFullscreen = presentationRoot.classList.contains('is-presenting') &&
         (bounds.top < toolbarBottom || bounds.bottom > viewportBottom);
       if (bounds.top >= viewportBottom || hiddenByFullscreen) {
         visual.scrollIntoView({ block: 'start', inline: 'nearest' });
@@ -2560,6 +2561,7 @@
     };
     const l4Pool = document.getElementById('l4-pool-content');
     const l4CutStage = document.getElementById('l4-cut-stage');
+    const l4CutNext = document.getElementById('l4-cut-next');
     const l4Worksheet = document.getElementById('l4-worksheet-check');
     const l4TileType = 'application/x-math-length-tile';
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -2631,16 +2633,17 @@
       rememberLevel4Step();
       l4Whole.right = 2;
       l4Whole.bottom = 2;
-      l4_state = 1;
-      playPopSound();
-      renderLevel4();
+      beginL4Cut();
     }
 
     function placeL4Strip(side) {
       if (l4_state === 0 && l4Whole[side] < 2) {
         rememberLevel4Step();
         l4Whole[side]++;
-        if (l4Whole.right === 2 && l4Whole.bottom === 2) l4_state = 1;
+        if (l4Whole.right === 2 && l4Whole.bottom === 2) {
+          beginL4Cut();
+          return;
+        }
       } else if (l4_state === 2 && !l4Halves.has(side)) {
         rememberLevel4Step();
         l4Halves.add(side);
@@ -2659,10 +2662,6 @@
       switch (l4_state) {
         case 0:
           runL4Step1();
-          document.getElementById('l4-diagram').scrollIntoView({ block: 'nearest' });
-          break;
-        case 1:
-          runL4Step2(false);
           break;
         case 2:
           if (!l4Halves.has('right')) placeL4Strip('right');
@@ -2682,17 +2681,18 @@
       }
     }
 
-    function runL4Step2(focusStage = true) {
-      if (l4_state !== 1 || !l4CutStage.hidden) return;
-      rememberLevel4Step();
+    function beginL4Cut() {
+      const focusStage = document.getElementById('level-4').contains(document.activeElement);
+      l4_state = 1;
+      renderLevel4();
       showL4CutStage('cutting');
-      const duration = getComputedStyle(l4CutStage.querySelector('.cut-beam')).animationDuration;
-      playLaserSound(Number.parseFloat(duration) || 0.24);
-      l4CutStage.scrollIntoView({ block: 'center' });
-      if (focusStage) {
-        const target = l4CutStage.classList.contains('is-cutting') ? l4CutStage : document.getElementById('l4-cut-next');
-        target.focus({ preventScroll: true });
+      const cutting = l4CutStage.classList.contains('is-cutting');
+      if (cutting) {
+        const duration = getComputedStyle(l4CutStage.querySelector('.cut-beam')).animationDuration;
+        playLaserSound(Number.parseFloat(duration));
       }
+      l4CutStage.scrollIntoView({ block: 'center' });
+      if (focusStage) (cutting ? l4CutStage : l4CutNext).focus({ preventScroll: true });
     }
 
     function showL4CutStage(phase) {
@@ -2701,16 +2701,12 @@
       l4CutStage.classList.toggle('is-cutting', cutting);
       l4CutStage.hidden = !phase;
       updateLessonNext();
-      if (!phase) return;
-      document.getElementById('l4-btn-2').disabled = true;
-      document.getElementById('l4-prediction').hidden = true;
-      document.getElementById('l4-status').textContent = cutting ? '正在對半切…' : '切成兩個半條。接著把它們放回兩側。';
     }
 
     function finishL4Cut() {
       if (!l4CutStage.classList.contains('is-cutting')) return;
       showL4CutStage('complete');
-      if (document.activeElement === l4CutStage) document.getElementById('l4-cut-next').focus({ preventScroll: true });
+      if (document.activeElement === l4CutStage) l4CutNext.focus({ preventScroll: true });
     }
 
     function continueL4Cut(focusPlacement = true) {
@@ -2720,7 +2716,8 @@
       l4_state = 2;
       playPopSound();
       renderLevel4();
-      if (focusPlacement) l4Slots.right.focus();
+      document.getElementById('l4-diagram').scrollIntoView({ block: 'nearest' });
+      if (focusPlacement) l4Slots.right.focus({ preventScroll: true });
     }
 
     function simplifyL4Side() {
@@ -2771,13 +2768,13 @@
         ruler.innerHTML = sideLabel;
       }
 
-      const buttons = [1, 2, 3, 4].map(step => document.getElementById(`l4-btn-${step}`));
+      const buttons = new Map([0, 2, 3].map(step => [step, document.getElementById(`l4-btn-${step + 1}`)]));
       const mergeButton = document.getElementById('l4-merge');
       const active = document.activeElement;
-      buttons.forEach((button, index) => {
-        button.disabled = index !== l4_state || (index === 2 && !canSimplify);
+      for (const [step, button] of buttons) {
+        button.disabled = step !== l4_state || (step === 2 && !canSimplify);
         button.classList.toggle('primary', !button.disabled);
-      });
+      }
       mergeButton.disabled = !filled;
       mergeButton.lastElementChild.textContent = merged ? '查看積木' : '合成正方形';
       mergeButton.setAttribute('aria-expanded', merged);
@@ -2811,18 +2808,18 @@
 
       const statuses = [
         `剩 ${wholeRemaining} 條。右側 ${l4Whole.right}／2，下側 ${l4Whole.bottom}／2。`,
-        '剩 1 條。想好怎麼均分，再按第 2 步看看。',
+        '兩側各放好 2 條，剩下的長條要對半切。',
         halvesRemaining > 0 ? `右側和下側各放一條面積為 <span class="formula-part">${halfFraction}<var class="math">x</var></span> 的積木。可以點「＋」或拖曳積木。` :
           '兩側各放好半條。按「下一步」化簡缺口的邊長。',
         `缺口的長和寬都是 ${simplifiedSide}。想一想，這個缺口的面積是多少？`,
         `已補上面積 ${fractionMarkup(25, 4)} 的缺口。按「合成正方形」看看完整的邊長和面積。`,
         '四邊等長。整個正方形的面積是邊長的平方。'
       ];
-      document.getElementById('l4-prediction').hidden = l4_state !== 1;
       document.getElementById('l4-pool-label').hidden = filled;
       document.getElementById('l4-status').innerHTML = statuses[l4_state];
-      const nextStep = buttons[l4_state] ?? (merged ? lessonNext : mergeButton);
-      if (buttons.includes(active) || (active === mergeButton && mergeButton.disabled)) {
+      if (l4_state === 1) return;
+      const nextStep = buttons.get(l4_state) ?? (merged ? lessonNext : mergeButton);
+      if ([...buttons.values()].includes(active) || (active === mergeButton && mergeButton.disabled)) {
         nextStep.focus({ preventScroll: true });
       } else if (active.hidden && [...Object.values(l4Slots), fillGap].includes(active)) {
         const next = Object.values(l4Slots).find(slot => !slot.hidden) ?? (fillGap.hidden ? nextStep : fillGap);
