@@ -94,7 +94,7 @@
 
     .lesson-history button { pointer-events: auto; box-shadow: 0 2px 8px #172c461a; }
     .lesson-history #fullscreen-btn, #lesson-next-right { margin-inline-start: auto; }
-    .lesson-next[aria-disabled="true"] { background: #edf1f5; border-color: var(--line); color: #5b6b7c; cursor: default; translate: none; }
+    :is(.lesson-next, [data-worksheet-next])[aria-disabled="true"] { background: #edf1f5; border-color: var(--line); color: #5b6b7c; cursor: default; translate: none; }
     .lesson-next-short { display: none; }
 
     button, input { font: inherit; }
@@ -695,8 +695,8 @@
 
     .worksheet-check-lines .worksheet-result { min-width: 3.75em; }
     .worksheet-check-lines mtext [data-answer] { line-height: 1; }
-    .worksheet-check:not(.is-revealed) .worksheet-result > span { visibility: hidden; }
-    .worksheet-check.is-revealed :is([data-answer], .worksheet-result) { color: #135940; background: #d5efdf; font-weight: 700; }
+    .worksheet-result:not(.is-revealed) > span { visibility: hidden; }
+    .worksheet-check-lines .is-revealed { color: #135940; background: #d5efdf; font-weight: 700; }
     .practice-choices { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 24px; }
     .practice-choice-group { display: grid; gap: 6px; }
     .practice-choice-group h3 { color: var(--muted); }
@@ -704,6 +704,7 @@
     .practice-problem { display: grid; gap: 12px; justify-self: center; width: min(100%, 56rem); min-width: 0; }
     .practice-question { display: grid; gap: 4px; }
     .practice-question-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .practice-question-heading .heading-actions { gap: 6px; }
     .practice-question h3 { font-size: clamp(1.12rem, 2vw, 1.4rem); }
     .practice-question p { color: var(--muted); }
     .practice-equation {
@@ -976,12 +977,20 @@
       .balance-controls .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
+    @media (max-width: 819px) {
+      .balance-lesson { grid-template-areas: "equation" "controls" "board" "worksheet"; }
+      .balance-controls { display: contents; }
+      .balance-controls > .steps { grid-area: controls; }
+      .balance-controls > .worksheet-check { grid-area: worksheet; }
+    }
+
     @media (min-width: 820px) {
       .balance-lesson {
         grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
         grid-template-areas: "equation controls" "board controls";
         grid-template-rows: auto 1fr;
       }
+      .balance-controls > .worksheet-check { width: 100%; }
     }
 
     @media (min-width: 1440px) {
@@ -1249,7 +1258,8 @@
       <section class="worksheet-check" id="l1-worksheet-check" aria-labelledby="l1-worksheet-title" hidden>
         <div class="worksheet-check-heading">
           <h3 id="l1-worksheet-title"></h3>
-          <button type="button" class="primary" aria-controls="l1-worksheet-lines" aria-expanded="false">公布本步答案</button>
+          <button type="button" class="primary" data-worksheet-next aria-controls="l1-worksheet-lines">學習單下一步</button>
+          <button type="button" data-worksheet-reset aria-controls="l1-worksheet-lines" disabled>收起答案</button>
         </div>
         <div class="worksheet-check-lines" id="l1-worksheet-lines" aria-live="polite"></div>
       </section>
@@ -1327,7 +1337,8 @@
       <section class="worksheet-check" id="l2-worksheet-check" aria-labelledby="l2-worksheet-title">
         <div class="worksheet-check-heading">
           <h3 id="l2-worksheet-title">學習單｜第二關　填滿缺口</h3>
-          <button type="button" class="primary" aria-controls="l2-worksheet-lines" aria-expanded="false">公布本步答案</button>
+          <button type="button" class="primary" data-worksheet-next aria-controls="l2-worksheet-lines">學習單下一步</button>
+          <button type="button" data-worksheet-reset aria-controls="l2-worksheet-lines" disabled>收起答案</button>
         </div>
         <div class="worksheet-check-lines" id="l2-worksheet-lines" aria-live="polite">
           <p class="math">缺口的長 × 寬 <span class="formula-part"><span data-answer="3">&nbsp;</span> × <span data-answer="3">&nbsp;</span> = <span data-answer="9">&nbsp;</span></span></p>
@@ -1415,7 +1426,8 @@
       <section class="worksheet-check" id="l4-worksheet-check" aria-labelledby="l4-worksheet-title" hidden>
         <div class="worksheet-check-heading">
           <h3 id="l4-worksheet-title"></h3>
-          <button type="button" class="primary" aria-controls="l4-worksheet-lines" aria-expanded="false">公布本步答案</button>
+          <button type="button" class="primary" data-worksheet-next aria-controls="l4-worksheet-lines">學習單下一步</button>
+          <button type="button" data-worksheet-reset aria-controls="l4-worksheet-lines" disabled>收起答案</button>
         </div>
         <div class="worksheet-check-lines" id="l4-worksheet-lines" aria-live="polite"></div>
       </section>
@@ -1452,6 +1464,14 @@
             <button type="button" id="l3-btn-5" aria-pressed="false" onclick="setL3Step(5)" disabled><span class="step-number" aria-hidden="true">5</span><span id="l3-root-action">開平方</span></button>
             <button type="button" id="l3-btn-6" aria-pressed="false" onclick="setL3Step(6)" disabled><span class="step-number" aria-hidden="true">6</span><span id="l3-subtract-side">兩邊同減 3</span></button>
           </div>
+          <section class="worksheet-check" id="l3-worksheet-check" aria-labelledby="l3-worksheet-title" hidden>
+            <div class="worksheet-check-heading">
+              <h3 id="l3-worksheet-title"></h3>
+              <button type="button" class="primary" data-worksheet-next aria-controls="l3-worksheet-lines">學習單下一步</button>
+              <button type="button" data-worksheet-reset aria-controls="l3-worksheet-lines" disabled>收起答案</button>
+            </div>
+            <div class="worksheet-check-lines" id="l3-worksheet-lines" aria-live="polite"></div>
+          </section>
         </div>
 
         <div class="board board--stacked board--balance">
@@ -1474,14 +1494,6 @@
           <p class="status" id="l3-status" role="status">天平兩端平衡。</p>
         </div>
       </div>
-
-      <section class="worksheet-check" id="l3-worksheet-check" aria-labelledby="l3-worksheet-title" hidden>
-        <div class="worksheet-check-heading">
-          <h3 id="l3-worksheet-title"></h3>
-          <button type="button" class="primary" aria-controls="l3-worksheet-lines" aria-expanded="false">公布本步答案</button>
-        </div>
-        <div class="worksheet-check-lines" id="l3-worksheet-lines" aria-live="polite"></div>
-      </section>
 
       <button type="button" id="open-practice" onclick="openLesson(5)">進入隨堂練習</button>
     </section>
@@ -1507,7 +1519,10 @@
         <div class="practice-question" id="practice-question" aria-live="polite">
           <div class="practice-question-heading">
             <h3 id="practice-title"></h3>
-            <button type="button" id="practice-reset" onclick="setPracticeProgress(practiceIndex, 0)" hidden>重新講解</button>
+            <div class="heading-actions">
+              <button type="button" id="practice-worksheet-next" class="primary" data-worksheet-next aria-controls="practice-expression" onclick="advancePracticeWorksheet()">學習單下一步</button>
+              <button type="button" id="practice-reset" onclick="setPracticeProgress(practiceIndex, 0)" disabled>重新講解</button>
+            </div>
           </div>
           <p id="practice-instruction"></p>
           <div class="formula practice-equation math" id="practice-expression"></div>
@@ -1942,13 +1957,26 @@
     };
     const balanceWorksheetSteps = ['', 'move', '', 'add', 'simplify', 'roots', 'solve'];
 
-    function setWorksheetAnswers(panel, revealed) {
-      panel.classList.toggle('is-revealed', revealed);
-      const button = panel.querySelector('button');
-      button.setAttribute('aria-expanded', revealed);
-      button.textContent = revealed ? '收起本步答案' : '公布本步答案';
-      for (const answer of panel.querySelectorAll('[data-answer]')) {
+    function worksheetRevealCount(panel) {
+      return Number(panel.dataset.revealedCount || 0);
+    }
+
+    function setWorksheetAnswers(panel, count) {
+      const answers = [...panel.querySelectorAll('[data-answer], .worksheet-result')];
+      const revealedCount = Math.min(count, answers.length);
+      panel.dataset.revealedCount = revealedCount;
+      const next = panel.querySelector('[data-worksheet-next]');
+      const done = revealedCount === answers.length;
+      next.setAttribute('aria-disabled', done);
+      next.textContent = done ? '本步答案已公布' : '學習單下一步';
+      panel.querySelector('[data-worksheet-reset]').disabled = revealedCount === 0;
+
+      for (const [index, answer] of answers.entries()) {
+        const revealed = index < revealedCount;
+        if (answer.classList.contains('is-revealed') === revealed && answer.textContent) continue;
+        answer.classList.toggle('is-revealed', revealed);
         const value = answer.dataset.answer;
+        if (value === undefined) continue;
         const fraction = revealed && value.match(/^(\d+)\/(\d+)$/);
         if (fraction) answer.innerHTML = fractionMarkup(fraction[1], fraction[2]);
         else answer.textContent = revealed ? value : '\u00a0';
@@ -1963,21 +1991,31 @@
       const lines = panel.querySelector('.worksheet-check-lines');
       if (!key) {
         lines.replaceChildren();
+        setWorksheetAnswers(panel, 0);
         return;
       }
 
       panel.querySelector('h3').textContent = `學習單｜${content.title}`;
       lines.innerHTML = content.lines;
-      setWorksheetAnswers(panel, false);
+      setWorksheetAnswers(panel, 0);
     }
 
-    for (const button of document.querySelectorAll('.worksheet-check-heading > button')) {
-      const panel = button.closest('.worksheet-check');
-      button.addEventListener('click', () => {
-        const revealed = panel.classList.contains('is-revealed');
-        rememberLessonStep(() => setWorksheetAnswers(panel, revealed));
-        setWorksheetAnswers(panel, !revealed);
-        if (!revealed) panel.scrollIntoView({ block: 'nearest' });
+    for (const panel of document.querySelectorAll('.worksheet-check')) {
+      const next = panel.querySelector('[data-worksheet-next]');
+      const reset = panel.querySelector('[data-worksheet-reset]');
+      next.addEventListener('click', () => {
+        if (next.getAttribute('aria-disabled') === 'true') return;
+        const count = worksheetRevealCount(panel);
+        rememberLessonStep(() => setWorksheetAnswers(panel, count));
+        setWorksheetAnswers(panel, count + 1);
+        panel.scrollIntoView({ block: 'nearest' });
+      });
+      reset.addEventListener('click', () => {
+        if (reset.disabled) return;
+        const count = worksheetRevealCount(panel);
+        rememberLessonStep(() => setWorksheetAnswers(panel, count));
+        setWorksheetAnswers(panel, 0);
+        next.focus({ preventScroll: true });
       });
     }
 
@@ -1993,7 +2031,7 @@
         b: l1_b, right: l1_right, bottom: l1_bottom, hintOpen: l1Hint.open, targetVisible: !l1TargetOutline.hidden
       };
       const worksheet = document.getElementById('l1-worksheet-check');
-      const revealed = worksheet.classList.contains('is-revealed');
+      const revealedCount = worksheetRevealCount(worksheet);
       rememberLessonStep(() => {
         setLevel1Coefficient(state.b);
         l1_right = state.right;
@@ -2001,7 +2039,7 @@
         l1Hint.open = state.hintOpen;
         setLevel1Target(state.targetVisible);
         renderLevel1();
-        setWorksheetAnswers(worksheet, revealed);
+        setWorksheetAnswers(worksheet, revealedCount);
       });
     }
 
@@ -2382,13 +2420,13 @@
       const step = l3_step;
       const intro = document.getElementById('l3-intro').textContent;
       const worksheet = document.getElementById('l3-worksheet-check');
-      const revealed = worksheet.classList.contains('is-revealed');
+      const revealedCount = worksheetRevealCount(worksheet);
       return () => {
         l3_b = b;
         l3_step = step;
         document.getElementById('l3-intro').textContent = intro;
         renderLevel3();
-        setWorksheetAnswers(worksheet, revealed);
+        setWorksheetAnswers(worksheet, revealedCount);
       };
     }
 
@@ -2522,9 +2560,10 @@
       balanceLesson.classList.toggle('is-equation-only', equationOnly);
       balanceLesson.querySelector('.board--balance').setAttribute('aria-hidden', equationOnly);
       if (balanceStep === 5 && l3_b !== 6) {
+        const question = result < 0 ? '這個方程式有實數解嗎？' : '括號裡的式子可能等於什麼？';
         renderWorksheetStep(3, 'roots', {
           title: `第四關第 5 步　${rootAction}`,
-          lines: result < 0 ? '<p>想一想，這個方程式有實數解嗎？</p>' : '<p>想一想，括號裡的式子可能等於什麼？</p>'
+          lines: `<p>${question}</p><p class="math"><span class="worksheet-result"><span>${equation}</span></span></p>`
         });
       } else {
         renderWorksheetStep(3, l3_b === 6 ? balanceWorksheetSteps[l3_step] : '');
@@ -2606,7 +2645,7 @@
       const whole = { ...l4Whole };
       const halves = [...l4Halves];
       const phase = l4CutStage.hidden ? '' : l4CutStage.classList.contains('is-cutting') ? 'cutting' : 'complete';
-      const revealed = l4Worksheet.classList.contains('is-revealed');
+      const revealedCount = worksheetRevealCount(l4Worksheet);
       rememberLessonStep(() => {
         l4_state = state;
         l4HasMergedSquare = hasMergedSquare;
@@ -2614,7 +2653,7 @@
         l4Halves.clear();
         for (const side of halves) l4Halves.add(side);
         renderLevel4();
-        setWorksheetAnswers(l4Worksheet, revealed);
+        setWorksheetAnswers(l4Worksheet, revealedCount);
         showL4CutStage(phase);
         if (phase) l4CutStage.scrollIntoView({ block: 'center' });
         else if (state === 1) l4CutTrigger.scrollIntoView({ block: 'nearest' });
@@ -2892,9 +2931,11 @@
       { part: 'lower', number: 2, numerator: 7, denominator: 1 },
       { part: 'lower', number: 3, numerator: -2, denominator: 5 }
     ];
-    const practiceStepLabels = ['顯示平方公式', '比較一次項', '兩邊除以 2', '代回一次項', '完成配方', '顯示答案'];
+    const practiceStepLabels = ['顯示平方公式', '比較一次項', '兩邊除以 2', '代回一次項', '完成配方'];
     let practiceIndex = 0;
     let practiceStep = 0;
+    let practiceAnswerCount = 0;
+    const practiceWorksheetNext = document.getElementById('practice-worksheet-next');
 
     function practiceTitle(problem) {
       return `${problem.part === 'upper' ? '上半部' : '下半部'}第 ${problem.number} 題`;
@@ -2912,30 +2953,46 @@
       return button;
     });
 
+    function practiceAnswerTotal() {
+      return practiceProblems[practiceIndex].part === 'upper' ? 1 : 2;
+    }
+
     function getPracticeNextLabel() {
-      return practiceStepLabels[practiceStep] ?? (practiceIndex < practiceProblems.length - 1 ? '下一題' : '已完成');
+      if (practiceStep < practiceStepLabels.length) return practiceStepLabels[practiceStep];
+      if (practiceAnswerCount < practiceAnswerTotal()) return '顯示下一格答案';
+      return practiceIndex < practiceProblems.length - 1 ? '下一題' : '已完成';
     }
 
     function advancePractice() {
-      if (practiceStep < practiceStepLabels.length) setPracticeProgress(practiceIndex, practiceStep + 1);
+      if (practiceStep < practiceStepLabels.length) setPracticeProgress(practiceIndex, practiceStep + 1, practiceAnswerCount);
+      else if (practiceAnswerCount < practiceAnswerTotal()) advancePracticeWorksheet();
       else if (practiceIndex < practiceProblems.length - 1) setPracticeProgress(practiceIndex + 1, 0);
     }
 
-    function setPracticeProgress(index, step) {
+    function advancePracticeWorksheet() {
+      if (practiceAnswerCount < practiceAnswerTotal()) setPracticeProgress(practiceIndex, practiceStep, practiceAnswerCount + 1);
+    }
+
+    function setPracticeProgress(index, step, answerCount = 0) {
       const previousIndex = practiceIndex;
       const previousStep = practiceStep;
-      if (index === previousIndex && step === previousStep) return;
+      const previousAnswerCount = practiceAnswerCount;
+      const sameQuestion = index === previousIndex;
+      const sameStep = sameQuestion && step === previousStep;
+      if (sameStep && answerCount === previousAnswerCount) return;
       rememberLessonStep(() => {
         practiceIndex = previousIndex;
         practiceStep = previousStep;
+        practiceAnswerCount = previousAnswerCount;
         renderPractice();
       });
       practiceIndex = index;
       practiceStep = step;
+      practiceAnswerCount = answerCount;
       const resetting = document.activeElement === document.getElementById('practice-reset');
-      renderPractice(index === previousIndex && step === previousStep + 1);
-      if (resetting) lessonNext.focus({ preventScroll: true });
-      if (step <= 1) {
+      renderPractice(sameQuestion && step === previousStep + 1);
+      if (resetting) practiceWorksheetNext.focus({ preventScroll: true });
+      if (!sameStep && step <= 1) {
         document.getElementById(step ? 'practice-solution' : 'practice-question').scrollIntoView({ block: 'nearest' });
       }
     }
@@ -2967,6 +3024,8 @@
       const polynomial = `x² ${operator} ${coefficient}x`;
       const middleTerm = `${operator} 2 · x · ${half}`;
       const blank = '<span class="practice-blank" role="img" aria-label="填空"></span>';
+      const constantAnswer = practiceAnswerCount >= 1 ? `<strong class="practice-answer">${constant}</strong>` : blank;
+      const bracketAnswer = practiceAnswerCount >= 2 ? `<strong class="practice-answer">${half}</strong>` : blank;
       const derivedFactor = `<strong class="practice-factor${animate && practiceStep === 3 ? ' practice-factor-reveal' : ''}">${half}</strong>`;
       const placedFactor = `<strong class="practice-factor${animate && practiceStep === 4 ? ' practice-factor-reveal' : ''}">${half}</strong>`;
       const comparedMiddleTerm = practiceStep < 4
@@ -2979,25 +3038,23 @@
         ? '填上適當的常數，使二次式成為完全平方式。'
         : '填入要補上的常數和括號裡的數，完成等式。';
       document.getElementById('practice-expression').innerHTML = upper
-        ? practiceFormula(`${polynomial} + ${blank}`)
-        : practiceFormula(`${polynomial} + ${blank}`, `= (x ${operator} ${blank})²`);
+        ? practiceFormula(`${polynomial} + ${constantAnswer}`)
+        : practiceFormula(`${polynomial} + ${constantAnswer}`, `= (x ${operator} ${bracketAnswer})²`);
 
       document.getElementById('practice-identity-title').textContent = negative ? '差的平方公式' : '和的平方公式';
       document.getElementById('practice-identity').innerHTML = practiceTermCells('x²', `${operator} 2 · x · a`, '+ a²', `= (x ${operator} a)²`);
       document.getElementById('practice-substitution').innerHTML = practiceTermCells('x²', comparedMiddleTerm, `+ ${blank}`, '');
       document.getElementById('practice-coefficient').innerHTML = practiceFormula('2 · a =', coefficient);
       document.getElementById('practice-parameter').innerHTML = practiceFormula('a =', `${coefficient} ÷ 2 = ${derivedFactor}`);
-      document.getElementById('practice-square').innerHTML = practiceFormula(`a² = (${half})²`, `= ${constant}`);
-      const constantAnswer = `<strong class="practice-answer">${constant}</strong>`;
-      const bracketAnswer = `<strong class="practice-answer">${half}</strong>`;
+      document.getElementById('practice-square').innerHTML = practiceFormula(`a² = (${half})²`, `= ${constantAnswer}`);
       document.getElementById('practice-chain').innerHTML = practiceFormula(
         `${polynomial} + ${constantAnswer}`,
         `= x² ${middleTerm} + (${half})²`,
         `= (x ${operator} ${upper ? half : bracketAnswer})²`
       );
       document.getElementById('practice-fill').innerHTML = practiceFormula(
-        `常數填 <span class="math">${constantAnswer}</span>${upper ? '。' : '，'}`,
-        ...(upper ? [] : [`括號內填 <span class="math">${bracketAnswer}</span>。`])
+        `常數填 <span class="math">${constantAnswer}</span>。`,
+        ...(practiceAnswerCount >= 2 ? [`括號內填 <span class="math">${bracketAnswer}</span>。`] : [])
       );
       for (const id of ['practice-match-arrows', 'practice-substitution', 'practice-note']) {
         document.getElementById(id).hidden = practiceStep < 2;
@@ -3005,10 +3062,13 @@
       document.getElementById('practice-parameter').hidden = practiceStep < 3;
       document.getElementById('practice-square').hidden = practiceStep < 5;
       document.getElementById('practice-chain').hidden = practiceStep < 5;
-      document.getElementById('practice-fill').hidden = practiceStep < 6;
+      document.getElementById('practice-fill').hidden = practiceAnswerCount === 0;
       document.getElementById('practice-solution').hidden = practiceStep === 0;
       document.getElementById('practice-step-count').textContent = `第 ${practiceStep} 步，共 ${practiceStepLabels.length} 步`;
-      document.getElementById('practice-reset').hidden = practiceStep === 0;
+      document.getElementById('practice-reset').disabled = practiceStep === 0 && practiceAnswerCount === 0;
+      const answersComplete = practiceAnswerCount === practiceAnswerTotal();
+      practiceWorksheetNext.setAttribute('aria-disabled', answersComplete);
+      practiceWorksheetNext.textContent = answersComplete ? '本題答案已公布' : '學習單下一步';
       updateLessonNext();
     }
 
