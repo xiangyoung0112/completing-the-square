@@ -385,7 +385,15 @@
     }
 
     .math { font-family: Cambria, "Times New Roman", serif; }
-    .math math { font-family: "Cambria Math", math; }
+    .square-root { display: inline-block; white-space: nowrap; font-family: "Cambria Math", Cambria, serif; }
+    .square-root-symbol { font-size: 1.15em; line-height: 1; }
+    .square-root-value {
+      display: inline-block;
+      margin-left: -.045em;
+      padding: .04em .1em 0;
+      border-top: .075em solid currentColor;
+      line-height: 1;
+    }
     .formula-part { white-space: nowrap; }
     .fraction {
       display: inline-grid;
@@ -694,7 +702,7 @@
     }
 
     .worksheet-check-lines .worksheet-result { min-width: 3.75em; }
-    .worksheet-check-lines mtext [data-answer] { line-height: 1; }
+    .worksheet-check-lines .square-root-value [data-answer] { line-height: 1; }
     .worksheet-result:not(.is-revealed) > span { visibility: hidden; }
     .worksheet-check-lines .is-revealed { color: #135940; background: #d5efdf; font-weight: 700; }
     .practice-choices { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 24px; }
@@ -771,21 +779,22 @@
     .balance-lesson.is-equation-only > .formula {
       display: grid;
       justify-items: center;
-      gap: .55rem;
-      padding: clamp(16px, 3.2vw, 36px) .75rem;
+      gap: .7rem;
+      padding: clamp(14px, 3vh, 34px) .75rem;
+      background: #e5efff;
+      color: #0c2652;
     }
-    .balance-lesson.is-equation-only .balance-expanded { font-size: clamp(1.15rem, 2.6vw, 1.7rem); }
+    .balance-lesson.is-equation-only .balance-expanded {
+      font-size: clamp(1.3rem, min(3.35vw, 6vh), 2.4rem);
+      color: #26436c;
+    }
     .balance-result {
       display: block;
-      font-size: clamp(1.75rem, 4.2vw, 3.25rem);
+      font-size: 3rem;
+      font-size: clamp(2rem, min(6.2vw, 10vh), 4.6rem);
       line-height: 1.2;
-      animation: balance-equation-in 300ms cubic-bezier(.2, .8, .2, 1) both;
     }
-    .balance-equation-status { max-width: 36ch; font-size: clamp(.875rem, 1.4vw, 1rem); font-weight: 400; color: var(--muted); }
-    @keyframes balance-equation-in {
-      from { opacity: 0; transform: translateY(7px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .balance-equation-status { max-width: 36ch; font-size: clamp(1rem, min(1.7vw, 3.2vh), 1.15rem); font-weight: 500; color: #26436c; }
     .balance-stack-label { paint-order: stroke fill; stroke: var(--board); stroke-width: 4; stroke-linejoin: round; }
     .balance-beam-rotate { transition: transform .5s ease; transform-origin: 250px 113px; }
     .balance-beam-rotate.is-tilted { transform: rotate(-6deg); }
@@ -1946,11 +1955,11 @@
       roots: {
         title: '第四關第 5 步　開平方',
         lines: `<p>用 ± 寫出括號裡的兩種可能。</p>
-          <p class="math">x + <span data-answer="3"></span> = ±<math><msqrt><mtext><span data-answer="5"></span></mtext></msqrt></math></p>`
+          <p class="math">x + <span data-answer="3"></span> = ±${squareRootMarkup(5, true)}</p>`
       },
       solve: {
         title: '第四關第 6 步　兩邊同減 3',
-        lines: `<p class="math">x + <span data-answer="3"></span> − <span data-answer="3"></span> = ±<math><msqrt><mtext><span data-answer="5"></span></mtext></msqrt></math> − <span data-answer="3"></span></p>
+        lines: `<p class="math">x + <span data-answer="3"></span> − <span data-answer="3"></span> = ±${squareRootMarkup(5, true)} − <span data-answer="3"></span></p>
           <p class="math"><span class="formula-part">x = <span class="worksheet-result"><span>−3 ± ${squareRootMarkup(5)}</span></span></span></p>
           <p>天平填空　左盤加上 4 個小方塊，右盤也要加上 <span data-answer="4"></span> 個。</p>`
       }
@@ -2489,8 +2498,10 @@
       </g></g>`;
     }
 
-    function squareRootMarkup(radicand) {
-      return `<math><msqrt><mn>${radicand}</mn></msqrt></math>`;
+    function squareRootMarkup(radicand, worksheetBlank = false) {
+      const value = worksheetBlank ? `<span data-answer="${radicand}"></span>` : radicand;
+      const label = worksheetBlank ? '' : ` role="math" aria-label="根號 ${radicand}"`;
+      return `<span class="square-root"${label}><span class="square-root-symbol">√</span><span class="square-root-value">${value}</span></span>`;
     }
 
     function formatL3Root(value) {
