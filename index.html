@@ -1686,8 +1686,8 @@
 
     fullscreenButton.addEventListener('click', async () => {
       if (presentationRoot.classList.contains('is-presenting')) {
+        setPresentationMode(false);
         if (document.fullscreenElement) await document.exitFullscreen();
-        else setPresentationMode(false);
       } else {
         setPresentationMode(true);
         if (document.fullscreenEnabled) {
@@ -1699,7 +1699,9 @@
         }
       }
     });
-    document.addEventListener('fullscreenchange', () => setPresentationMode(Boolean(document.fullscreenElement)));
+    document.addEventListener('fullscreenchange', () => {
+      if (presentationRoot.classList.contains('is-presenting')) requestAnimationFrame(revealLessonVisual);
+    });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !document.fullscreenElement && presentationRoot.classList.contains('is-presenting')) {
         setPresentationMode(false);
