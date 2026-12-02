@@ -2121,13 +2121,26 @@
     const l2ConstantInput = document.getElementById('l2-q1');
     const l2ExpressionInput = document.getElementById('l2-q2');
     const l2Keypad = document.getElementById('l2-keypad');
+    const l2InputSelections = new WeakMap();
     let l2ActiveInput = l2ConstantInput;
+
+    function getL2Selection(input) {
+      return document.activeElement === input
+        ? { start: input.selectionStart, end: input.selectionEnd }
+        : l2InputSelections.get(input) ?? { start: 0, end: 0 };
+    }
+
+    function setL2Selection(input, start, end = start) {
+      l2InputSelections.set(input, { start, end });
+      input.setSelectionRange(start, end);
+    }
 
     function rememberLevel2Step() {
       const state = {
         b: l2_b, cells: [...l2FilledCells], squareView: l2SquareView,
         constant: l2ConstantInput.value, expression: l2ExpressionInput.value,
-        activeInput: l2ActiveInput, start: l2ActiveInput.selectionStart, end: l2ActiveInput.selectionEnd
+        activeInput: l2ActiveInput,
+        constantSelection: getL2Selection(l2ConstantInput), expressionSelection: getL2Selection(l2ExpressionInput)
       };
       rememberLessonStep(() => {
         setLevel2Coefficient(state.b);
@@ -2137,7 +2150,8 @@
         l2ConstantInput.value = state.constant;
         l2ExpressionInput.value = state.expression;
         selectL2Input(state.activeInput);
-        state.activeInput.setSelectionRange(state.start, state.end);
+        setL2Selection(l2ConstantInput, state.constantSelection.start, state.constantSelection.end);
+        setL2Selection(l2ExpressionInput, state.expressionSelection.start, state.expressionSelection.end);
         renderLevel2();
       });
     }
@@ -2155,21 +2169,28 @@
     l2ConstantInput.addEventListener('focus', () => selectL2Input(l2ConstantInput));
     l2ExpressionInput.addEventListener('focus', () => selectL2Input(l2ExpressionInput));
     for (const input of [l2ConstantInput, l2ExpressionInput]) {
+      input.addEventListener('blur', () => {
+        l2InputSelections.set(input, { start: input.selectionStart, end: input.selectionEnd });
+      });
       input.addEventListener('beforeinput', rememberLevel2Step);
       input.addEventListener('input', renderLevel2);
     }
+    l2Keypad.addEventListener('pointerdown', event => {
+      if (event.button === 0 && event.target.closest('button[data-key]:enabled')) event.preventDefault();
+    });
     l2Keypad.addEventListener('click', event => {
       const button = event.target.closest('button[data-key]');
-      if (!button || l2Keypad.hidden) return;
-      const { selectionStart: start, selectionEnd: end } = l2ActiveInput;
+      if (!button || button.disabled || l2Keypad.hidden) return;
+      const input = l2ActiveInput;
+      const { start, end } = getL2Selection(input);
       const key = button.dataset.key;
-      if (key === 'delete' && start === 0 && end === 0) return;
+      const deleting = key === 'delete';
+      if (deleting && start === 0 && end === 0) return;
       rememberLevel2Step();
-      if (key === 'delete') {
-        l2ActiveInput.setRangeText('', start === end ? Math.max(0, start - 1) : start, end, 'end');
-      } else {
-        l2ActiveInput.setRangeText(key, start, end, 'end');
-      }
+      const replacement = deleting ? '' : key;
+      const replaceFrom = deleting && start === end ? start - 1 : start;
+      input.setRangeText(replacement, replaceFrom, end);
+      setL2Selection(input, replaceFrom + replacement.length);
       renderLevel2();
     });
 
@@ -2192,6 +2213,8 @@
       l2SquareView = 'initial';
       l2ConstantInput.value = '';
       l2ExpressionInput.value = '';
+      setL2Selection(l2ConstantInput, 0);
+      setL2Selection(l2ExpressionInput, 0);
       selectL2Input(l2ConstantInput);
       playPopSound();
       renderLevel2();
