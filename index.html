@@ -774,6 +774,7 @@
       padding: clamp(16px, 3.2vw, 36px) .75rem;
     }
     .balance-lesson.is-equation-only .balance-expanded { font-size: clamp(1.15rem, 2.6vw, 1.7rem); }
+    .balance-root-derivation { display: block; margin-top: .35em; color: var(--ink); }
     .balance-result {
       display: block;
       font-size: clamp(1.75rem, 4.2vw, 3.25rem);
@@ -1928,7 +1929,8 @@
       },
       roots: {
         title: '第四關第 5 步　開平方',
-        lines: `<p class="math">x + <span data-answer="3"></span> = ±<math><msqrt><mtext><span data-answer="5"></span></mtext></msqrt></math></p>`
+        lines: `<p>用 ± 寫出括號裡的兩種可能。</p>
+          <p class="math">x + <span data-answer="3"></span> = ±<math><msqrt><mtext><span data-answer="5"></span></mtext></msqrt></math></p>`
       },
       solve: {
         title: '第四關第 6 步　兩邊同減 3',
@@ -2447,7 +2449,10 @@
       const rightSum = `−4 + ${added}`;
       const result = added - 4;
       const resultLabel = result < 0 ? `−${Math.abs(result)}` : String(result);
-      const root = result > 0 ? formatL3Root(result) : '';
+      const principalRoot = result > 0 ? formatL3Root(result) : '0';
+      const radical = result > 0 ? squareRootMarkup(result) : principalRoot;
+      const absoluteValue = result < 0 ? '' :
+        `<span class="balance-root-derivation">|${shifted}| = ${radical}${radical === principalRoot ? '' : ` = ${principalRoot}`}</span>`;
       const rootAction = result < 0 ? '判斷有沒有實數解' : '開平方';
       const balanceStep = l3_step;
       const equationOnly = balanceStep >= 5;
@@ -2469,8 +2474,8 @@
         `${expanded} > −4`,
         `${square} = ${rightSum}`,
         `${square} = ${resultLabel}`,
-        result < 0 ? '無實數解' : `${shifted} = ${result === 0 ? '0' : `±${squareRootMarkup(result)}`}`,
-        result > 0 ? `x = −${side} ± ${root}` : `x = −${side}`
+        result < 0 ? '無實數解' : `${shifted} = ${result === 0 ? '0' : `±${principalRoot}`}`,
+        result > 0 ? `x = −${side} ± ${principalRoot}` : `x = −${side}`
       ];
       const statuses = [
         '天平保持平衡。左盤放原式，右盤是 0。',
@@ -2479,14 +2484,16 @@
         `右盤也加 ${added}，天平恢復平衡。左盤拼成邊長 ${shifted} 的正方形，所以左邊可寫成 ${square}。`,
         `右盤的 +1 和 −1 兩兩抵銷，剩下 ${resultLabel}。`,
         result < 0 ? `實數的平方大於或等於 0，所以 ${square} = ${resultLabel} 無實數解。`
-          : result === 0 ? '平方等於 0，括號裡只可能是 0。'
-          : `平方等於 ${result}，括號裡有一正一負兩種可能。`,
+          : result === 0 ? '絕對值等於 0，括號裡只可能是 0。'
+          : '根號表示非負的平方根。去掉絕對值時，括號裡可以是這個值或它的相反數，用 ± 合寫。',
         `等式兩邊同減 ${side}，得到原方程式的${result === 0 ? '解' : '兩個解'}。`
       ];
       document.getElementById('l3-problem-label').hidden = l3_step !== 0;
       const expandedEquation = document.getElementById('l3-expanded-equation');
       expandedEquation.hidden = l3_step !== 3 && !equationOnly;
-      expandedEquation.innerHTML = equationOnly ? equations[l3_step - 1] : `${expanded} = ${rightSum}`;
+      expandedEquation.innerHTML = equationOnly
+        ? equations[l3_step - 1] + (balanceStep === 5 ? absoluteValue : '')
+        : `${expanded} = ${rightSum}`;
       const equation = equations[l3_step];
       document.getElementById('l3-equation-display').innerHTML = equationOnly ? `<span class="balance-result">${equation}</span>` : equation;
       const equationStatus = document.getElementById('l3-equation-status');
