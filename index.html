@@ -782,10 +782,6 @@
       animation: balance-equation-in 300ms cubic-bezier(.2, .8, .2, 1) both;
     }
     .balance-equation-status { max-width: 36ch; font-size: clamp(.875rem, 1.4vw, 1rem); font-weight: 400; color: var(--muted); }
-    #level-3:has(#l3-worksheet-check[data-step="roots"]:not(.is-revealed))
-      :is(#l3-equation-display, #l3-equation-status) {
-      display: none;
-    }
     @keyframes balance-equation-in {
       from { opacity: 0; transform: translateY(7px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1795,7 +1791,7 @@
 
     function revealLessonVisual() {
       const panel = document.getElementById(`level-${activeLesson}`);
-      const visual = panel.querySelector('.cut-stage:not([hidden])') ??
+      const visual = panel.querySelector('.cut-stage:not([hidden]), .balance-lesson.is-equation-only > .formula') ??
         panel.querySelector('.tile-guide, .diagram, #balance-svg');
       if (!visual) return;
 
@@ -2539,7 +2535,10 @@
       } else {
         renderWorksheetStep(3, l3_b === 6 ? balanceWorksheetSteps[l3_step] : '');
       }
-      if (equationOnly) return;
+      if (equationOnly) {
+        if (activeLesson === 3) balanceLesson.querySelector('.formula').scrollIntoView({ block: 'nearest' });
+        return;
+      }
 
       document.getElementById('l3-status').textContent = statuses[l3_step];
       document.getElementById('balance-beam').classList.toggle('is-tilted', balanceStep === 2);
